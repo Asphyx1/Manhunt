@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Manhunt Villa</title>
+<style>
+:root{--bg:#f6f4ef;--cd:#fff;--tx:#1d1d1b;--mu:#6b6b66;--ac:#d9480f;--bd:#e3e0d8;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--bg:#161615;--cd:#222220;--tx:#f1efe8;--mu:#9a9890;--ac:#ff8a4c;--bd:#33332f}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:480px;margin:0 auto;padding:14px}
+h1{font-size:20px;margin:0 0 10px}h2{font-size:15px;margin:0 0 8px}
+.c{background:var(--cd);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px}
+.big{font-size:44px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums}
+.role{font-size:28px;font-weight:700;text-align:center;color:var(--ac);margin-bottom:10px}
+.mu{color:var(--mu);font-size:14px}
+button{font:inherit;border:0;border-radius:10px;padding:11px 14px;background:var(--ac);color:#fff;font-weight:600;margin:3px 3px 3px 0}
+button.s{background:var(--bd);color:var(--tx)}button:disabled{opacity:.45}
+input{font:inherit;padding:10px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);width:100%}
+.r{display:flex;gap:8px;align-items:center}.r>*{flex:1}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 0;border-bottom:1px solid var(--bd)}
+#cl{max-height:320px;overflow:auto;margin-top:8px;overflow-wrap:anywhere}
+.ph{display:block;max-width:130px;border-radius:8px;margin:4px 0}.ph.z{max-width:100%}
+#ov{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;text-align:center;color:#fff;font-size:30px;font-weight:800;padding:20px;line-height:1.3}
+#ov[hidden]{display:none}.r[hidden]{display:none}
+</style></head><body><main>
+<h1>🏚️ Manhunt Villa</h1>
+<div id="m"><div class="mu">Memuat…</div></div>
+<div id="cw" class="c" hidden><h2 id="ct">Chat</h2><div class="r" id="cr"><input id="ci" placeholder="Tulis pesan…" maxlength="140"><button class="s" data-a="cam" style="flex:0">📷</button><button data-a="chat" style="flex:0">Kirim</button></div><div id="cn" class="mu"></div><input id="cam" type="file" accept="image/*" capture="environment" hidden><div id="cl"></div></div>
+<button class="s" data-a="leave" id="lv" hidden>Keluar ruangan</button>
+</main><div id="ov" hidden></div>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import {getDatabase,ref,set,update,onValue,push,query,limitToLast} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+const app=initializeApp({
+ apiKey:"AIzaSyAhr42jLrOiNkN_4p-DGpRhO4gqerP45_A",
+ authDomain:"manhunt-f796c.firebaseapp.com",
+ databaseURL:"https://manhunt-f796c-default-rtdb.asia-southeast1.firebasedatabase.app",
+ projectId:"manhunt-f796c",
+ appId:"1:1038848691955:web:cdc768c7f23ac557507186"
+});
+const db=getDatabase(app);
+const TASKS=["Ambil 1 sendok dari dapur, lalu taruh di teras","Bawa 1 bantal dari ruang tamu ke kamar mandi, lalu balikin","Pegang gagang pintu depan selama 15 detik","Ambil remote TV, sembunyiin di bawah bantal sofa","Sentuh tembok paling ujung di lantai atas, lalu turun ke dapur","Bawa 1 gelas dari dapur ke halaman, taruh di tanah","Pegang keran kamar mandi selama 15 detik","Ambil 1 sandal dari teras, taruh di depan kulkas","Buka kulkas, pegang 1 botol minum, lalu tutup lagi","Bawa 1 sendok dari dapur ke kamar tidur, taruh di atas kasur","Pegang pagar tangga paling atas selama 15 detik","Ambil 1 tisu dari ruang tamu, taruh di teras","Sentuh pintu kamar yang paling jauh, lalu balik ke ruang tamu","Bawa 1 botol dari dapur ke tangga, lalu balikin"];
+const CH=[.1,.32,.5,.9];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const rid=()=>Math.random().toString(36).slice(2,9);
+let uid=localStorage.getItem("mh_uid");
+if(!uid){uid="p"+rid()+Date.now().toString(36);localStorage.setItem("mh_uid",uid)}
+let room=localStorage.getItem("mh_room")||"",base="",G=null,P={},C=[],HC=[],H=null,off=0,scoring=0,lastPh="",ck="",ctx=null,lastE=null,ovT=0,pk=false,lastAct=false,ldW="",V=null,lastVA=false,lastVid="",lastRes="";
+const now=()=>Date.now()+off;
+const R=p=>ref(db,base+"/"+p);
+const me=()=>P[uid];
+const host=()=>H===uid;
+const sh=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+const fmt=ms=>{ms=Math.max(0,ms);const s=Math.ceil(ms/1000);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
+const S=k=>{if(!G||!G.roles||!G.roles[k])return "";if(G.roles[k]==="hunter")return "hunter";const p=P[k];return p&&p.sr===G.round&&p.st?p.st:"alive"};
+const hunterNow=k=>{const s=S(k);return s==="hunter"||s==="conv"};
+const inv=p=>p&&p.invR===G.round&&p.inv?{...p.inv}:{};
+const done=p=>p&&p.tkR===G.round?p.tk||0:0;
+const qt=()=>Object.keys(G.roles).filter(k=>G.roles[k]==="hunter").length===1?2:1;
+const loadout=p=>p&&G&&p.ldR===G.round&&p.ld?Object.keys(p.ld):[];
+const cmAct=p=>!!p&&!!G&&p.cmR===G.round&&now()<(p.cmUntil||0);
+const SK=[["d","🚨 Skill Bahaya"],["c","🎭 Penyusup Chat"],["v","🗳️ Voting Tumbal"]];
+const voteAct=()=>!!V&&!!G&&V.r===G.round&&now()<V.end;
+const vtReady=()=>G.hideEnds+600000-30000*Object.keys(G.roles).filter(k=>G.roles[k]==="hider").reduce((a,k)=>a+done(P[k]),0);
+const hs=t=>{let h=0;for(const c of String(t))h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)};
+const dnReady=p=>{const n=p.dnR===G.round?p.dn||0:0;return (n?p.dnAt:G.hideEnds)+(n?Math.min(60,20+10*n):20)*1000};
+function phase(){
+ if(!G||!G.state||G.state==="lobby")return "lobby";
+ if(G.state==="over")return "over";
+ const hs=Object.keys(G.roles).filter(k=>G.roles[k]==="hider");
+ if(!hs.some(k=>S(k)==="alive")||now()>=G.endsAt)return "over";
+ return now()<G.hideEnds?"hide":"seek";
+}
+function pts(k){
+ const x=P[k];if(!x)return 0;
+ if(G.roles[k]==="hunter")return 20*Object.values(P).filter(y=>y.sr===G.round&&y.by===k&&y.st&&y.st!=="alive").length;
+ const e=S(k)==="alive"?Math.min(now(),G.endsAt):(x.stAt||G.endsAt);
+ return Math.floor(Math.max(0,e-G.hideEnds)/10000)+10*done(x);
+}
+function board(){
+ const a=Object.entries(P).sort((x,y)=>(y[1].total||0)-(x[1].total||0));
+ return a.map(([k,p])=>`<div class="row"><span>${esc(p.name)}${k===uid?" (kamu)":""}${k===H?" 👑":""}</span><b>${p.total||0}</b></div>`).join("")||'<div class="mu">Belum ada pemain.</div>';
+}
+function roster(){
+ const T={hunter:["🔦 Hunter",0],conv:["🔦 Hunter (tangkapan)",0],alive:["🟢 Hidup",1],caught:["🟡 Tertangkap",2],dead:["💀 Mati",3]};
+ const ks=Object.keys(G.roles).sort((a,b)=>T[S(a)][1]-T[S(b)][1]);
+ return `<div class="c"><h2>Status pemain</h2>${ks.map(k=>`<div class="row"><span>${esc(P[k]?P[k].name:"?")}${k===uid?" (kamu)":""}</span><span class="mu">${T[S(k)][0]}</span></div>`).join("")}</div>`;
+}
+function ov(html,ms,bg,vib){
+ const o=$("#ov");o.innerHTML=html;o.style.background=bg||"#b00020";o.hidden=false;
+ if(vib&&navigator.vibrate)navigator.vibrate([400,150,400,150,400]);
+ clearTimeout(ovT);ovT=setTimeout(()=>{o.hidden=true},ms);
+}
+function handleEv(e){
+ const w=ms=>new Promise(r=>setTimeout(r,ms));
+ (async()=>{
+  if(e.k==="revive"){ov("✨<br>Kamu dihidupkan kembali!<br>Lari &amp; ngumpet!",3000,"#1b7f3a",true);return}
+  if(e.k==="danger"){ov("⚠️<br>PERINGATAN<br>Alarm bahaya akan bunyi!",3000,"#b00020",true);await w(3000);ov("🚨<br>DANGER!",3500,"#b00020",false);danger();return}
+  ov("⚠️<br>PERINGATAN<br>Skill hider dipakai!",3000,"#b00020",true);await w(3000);
+  if(e.k==="freeze")ov("❄️<br>YOU BETTER<br>DON’T MOVE<br>Diam 10 detik!",10000,"#0b5cad",false);
+  else{ov("📢<br>THERE IS SO<br>MUCH VOICE",5000,"#7a3db5",false);whistle(5)}
+ })();
+}
+function voteBoard(){
+ if(!voteAct())return "";
+ const al=Object.keys(G.roles).filter(k=>G.roles[k]==="hider"&&S(k)==="alive"),cnt={};
+ al.forEach(k=>cnt[k]=0);Object.values(V.v||{}).forEach(t=>{if(cnt[t]!==undefined)cnt[t]++});
+ const hd=G.roles[uid]==="hider"&&S(uid)==="alive",mine=V.v&&V.v[uid];
+ return `<div class="c"><h2>🗳️ Voting Tumbal · <span id="vtm"></span> d</h2><div class="mu">${hd?(mine?"Suaramu sudah masuk.":"Pilih 1 nama (1 suara). Suara terbanyak jadi hunter."):"Hunter &amp; yang sudah tidak hidup cuma menonton."} Gencatan senjata: tangkap &amp; bunuh dinonaktifkan.</div>${al.map(k=>`<div class="row"><span>${esc(P[k]?P[k].name:"?")}</span><span><b>${cnt[k]}</b> suara ${hd&&!mine?`<button data-a="vv" data-k="${esc(k)}">Pilih</button>`:mine===k?"✓":""}</span></div>`).join("")}</div>`;
+}
+function render(){
+ if(!room){
+  $("#m").innerHTML=`<div class="c"><h2>Kode ruangan</h2><div class="mu">Semua pemain harus pakai kode yang sama.</div><input id="rm" maxlength="20" placeholder="contoh: puncak9"><button data-a="room" style="margin-top:8px">Masuk</button></div>`;return;
+ }
+ const sv={};document.querySelectorAll("#m input").forEach(i=>{if(i.id)sv[i.id]=i.value});
+ const fa=document.activeElement,fid=fa&&fa.tagName==="INPUT"&&fa.id&&fa.closest("#m")?fa.id:null;
+ const ph=phase(),m=me(),role=G&&G.roles&&G.roles[uid];let h="";
+ if(!m){
+  h=`<div class="c"><h2>Siapa namamu?</h2><input id="nm" maxlength="16" placeholder="Nama panggilan"><button data-a="join" style="margin-top:8px">Gabung</button></div>`;
+ }else{
+  const pn=Object.keys(P).length;
+  if(ph==="lobby"||ph==="over"){
+   if(ph==="over"){
+    const r=Object.entries(G.roles).map(([k,v])=>[P[k]?P[k].name:"?",v,pts(k)]).sort((x,y)=>y[2]-x[2]);
+    h+=`<div class="c"><h2>Ronde ${G.round} selesai</h2>${r.map(x=>`<div class="row"><span>${esc(x[0])} · ${x[1]}</span><b>+${x[2]}</b></div>`).join("")}</div>`;
+   }
+   h+=`<div class="c"><h2>Papan skor</h2>${board()}</div><div class="c mu">${pn} pemain di ruangan "${esc(room)}". Pastikan semua sudah gabung.</div>`;
+   if(!H)h+=`<div class="c"><button data-a="host">Jadi host</button><div class="mu">Hanya satu orang yang perlu jadi host.</div></div>`;
+   else if(host())h+=`<div class="c"><h2>Atur ronde</h2><div class="r"><label class="mu">Hunter (1-2)<input id="nh" type="number" min="1" max="2" value="2"></label><label class="mu">Sembunyi (mnt)<input id="hm" type="number" min="1" value="3"></label><label class="mu">Cari (mnt)<input id="sm" type="number" min="1" value="15"></label></div><button data-a="start" style="margin-top:8px" ${pn<3?"disabled":""}>Mulai ronde</button><button class="s" data-a="reset">Reset semua</button></div>`;
+   else h+=`<div class="c mu">Menunggu host memulai ronde…</div>`;
+  }else{
+   h+=`<div class="big" id="tm"></div>`+voteBoard();
+   if(!role)h+=`<div class="c mu">Kamu menonton ronde ini (gabung setelah mulai).</div>`;
+   else{
+    const s=S(uid),isH=hunterNow(uid),sp=G.sp&&G.sp[uid];
+    h+=`<div class="role">${isH?"🔦 HUNTER"+(role==="hunter"?"":" (tangkapan)"):"🫥 HIDER"+(sp?" 🪽":"")}</div>`;
+    if(isH){
+     if(ph==="hide"){
+      h+=`<div class="c">Tutup mata dan tunggu. Jangan ngintip! Pencarian dimulai saat timer habis.</div>`;
+      if(role==="hunter"){const q=qt(),cur=loadout(m);h+=`<div class="c"><h2>Pilih ${q} skill (${cur.length}/${q})</h2>${SK.map(x=>`<button class="${cur.includes(x[0])?"":"s"}" data-a="ld" data-s="${x[0]}">${x[1]}${cur.includes(x[0])?" ✓":""}</button>`).join("")}<div class="mu">${q>1?"Tap lagi untuk batalkan pilihan. ":""}Kalau belum penuh saat timer habis, sisanya diacak.</div></div>`}
+     }
+     else{
+      if(role==="hunter"){
+       const cur=loadout(m);
+       if(cur.includes("d"))h+=`<div class="c"><h2>Skill</h2><button id="wb" data-a="danger">🚨 Skill Bahaya</button><div class="mu">Satu hider acak kena alarm. Dia diperingatkan 3 detik dulu.</div></div>`;
+       if(cur.includes("c")){
+        if(cmAct(m))h+=`<div class="c"><h2>🎭 Penyusup Chat aktif</h2>Menyamar sebagai <b>${esc(P[m.cmT]?P[m.cmT].name:"?")}</b> · <span id="cmt"></span> d<div class="mu">Chat hider terbuka di bawah. Pesanmu keluar pakai nama dia.</div></div>`;
+        else if(pk)h+=`<div class="c"><h2>Menyamar sebagai siapa?</h2>${Object.keys(G.roles).filter(k=>G.roles[k]==="hider"&&S(k)==="alive").map(k=>`<button class="s" data-a="cmt" data-k="${esc(k)}">${esc(P[k]?P[k].name:"?")}</button>`).join("")}<button data-a="cmx">Batal</button></div>`;
+        else h+=`<div class="c"><h2>Skill</h2><button id="cb" data-a="cm">🎭 Penyusup Chat</button><div class="mu">Aktif 30 detik: baca &amp; kirim chat hider pakai nama target. Cooldown 110 d.</div></div>`;
+       }
+       if(cur.includes("v"))h+=m.vtR===G.round?`<div class="c"><h2>Skill</h2>🗳️ Voting Tumbal sudah dipakai ronde ini.</div>`:`<div class="c"><h2>Skill</h2><button id="vb" data-a="vote">🗳️ Voting Tumbal</button><div class="mu">Sekali pakai. Cooldown awal 600 d, tiap task hider selesai: -30 d.</div></div>`;
+      }
+      else h+=`<div class="c mu">Kamu cuma bisa membunuh hider yang kamu tangkap.</div>`;
+      const pd=Object.keys(P).filter(k=>P[k].sr===G.round&&P[k].st==="caught"&&P[k].by===uid);
+      if(pd.length)h+=`<div class="c"><h2>Tangkapanmu</h2>${voteAct()?'<div class="mu">🕊️ Gencatan senjata selama voting.</div>':""}${pd.map(k=>`<div class="row"><span>${esc(P[k].name)}</span><span><button data-a="kill" data-k="${esc(k)}" ${voteAct()?"disabled":""}>☠️ Bunuh</button>${role==="hunter"&&(G.conv||0)<2?`<button class="s" data-a="conv" data-k="${esc(k)}" ${voteAct()?"disabled":""}>🔦 Jadikan hunter (${2-(G.conv||0)})</button>`:""}</span></div>`).join("")}</div>`;
+     }
+    }else if(s==="caught")h+=`<div class="c">Kamu tertangkap. Menunggu hunter memutuskan…</div>`;
+    else if(s==="dead")h+=`<div class="c">Kamu mati ☠️. Tunggu ronde berakhir (hider spesial bisa menghidupkanmu).</div>`;
+    else{
+     const i=done(m),iv=inv(m);
+     h+=i<4?`<div class="c"><h2>Task ${i+1}/4</h2>${esc((G.tasks&&G.tasks[uid]||[])[i]||"-")}<br><button id="tb" data-a="task">✅ Selesai</button><div class="mu">Tiap task selesai bisa dapat skill.</div></div>`:`<div class="c">Semua task selesai ✓</div>`;
+     if(sp)h+=`<div class="c mu">🪽 Hider spesial: skill Bangkitkan didapat setelah task ke-4, dan kamu tidak bisa dapat skill lain.</div>`;
+     const sk=[["f","❄️ You better don’t move"],["v","📢 There is so much voice"],["r","✨ Bangkitkan"]].filter(x=>iv[x[0]]>0);
+     if(sk.length)h+=`<div class="c"><h2>Skill kamu (sekali pakai)</h2>${sk.map(x=>`<button data-a="skill" data-s="${x[0]}">${x[1]} ×${iv[x[0]]}</button>`).join("")}</div>`;
+     if(ph==="seek")h+=`<div class="c"><h2>Disentuh hunter? Tertangkap oleh:</h2>${voteAct()?'<div class="mu">🕊️ Gencatan senjata selama voting.</div>':""}${Object.keys(G.roles).filter(hunterNow).map(k=>`<button class="s" data-a="caught" data-k="${esc(k)}" ${voteAct()?"disabled":""}>${esc(P[k]?P[k].name:"?")}</button>`).join("")}</div>`;
+    }
+   }
+   h+=roster();
+   if(host())h+=`<button class="s" data-a="end">Akhiri ronde</button>`;
+  }
+  const ok=ctx&&ctx.state==="running";
+  h=`<div class="c"><button class="s" data-a="test">🚨 Tes danger</button><button class="s" data-a="test2">📢 Tes siul</button><div class="mu">${ok?"Suara aktif.":"Suara belum aktif: tap salah satu tes dulu."} Naikkan volume media ke maksimal.</div></div>`+h;
+ }
+ $("#m").innerHTML=h;
+ for(const k in sv){const n=document.getElementById(k);if(n)n.value=sv[k]}
+ if(fid){const n=document.getElementById(fid);if(n)n.focus()}
+ chatR();
+ tick();
+}
+function tick(){
+ const ph=phase(),t=$("#tm"),wb=$("#wb"),tb=$("#tb"),cb=$("#cb"),ct=$("#cmt"),vb=$("#vb"),vt=$("#vtm"),m=me();
+ if(wb&&m&&G){const l=dnReady(m)-now();wb.disabled=l>0||ph!=="seek";wb.textContent=l>0?"🚨 Skill Bahaya ("+Math.ceil(l/1000)+" d)":"🚨 Skill Bahaya"}
+ if(cb&&m&&G){const l=(m.cmR===G.round&&m.cmAt?m.cmAt+110000:0)-now();cb.disabled=l>0||ph!=="seek";cb.textContent=l>0?"🎭 Penyusup Chat ("+Math.ceil(l/1000)+" d)":"🎭 Penyusup Chat"}
+ if(vb&&m&&G){const l=vtReady()-now();vb.disabled=l>0||ph!=="seek"||voteAct();vb.textContent=l>0?"🗳️ Voting Tumbal ("+Math.ceil(l/1000)+" d)":"🗳️ Voting Tumbal"}
+ if(vt&&V)vt.textContent=Math.max(0,Math.ceil((V.end-now())/1000));
+ if(ct&&m)ct.textContent=Math.max(0,Math.ceil(((m.cmUntil||0)-now())/1000));
+ const act=!!G&&ph==="seek"&&cmAct(m),va=voteAct();
+ if(act!==lastAct||va!==lastVA){lastAct=act;lastVA=va;render();return}
+ fillLd();resVote();chatR();
+ if(tb&&m&&G){const l=((m.tkR===G.round?m.tkAt:G.hideEnds)||0)+20000-now();tb.disabled=l>0;tb.textContent=l>0?"✅ Selesai ("+Math.ceil(l/1000)+" d)":"✅ Selesai"}
+ if(t&&G)t.textContent=fmt((ph==="hide"?G.hideEnds:G.endsAt)-now());
+ if(ph==="over"&&G&&G.roles&&G.roles[uid]&&m&&m.scoredRound!==G.round&&scoring!==G.round){
+  scoring=G.round;const p=pts(uid);
+  update(R("players/"+uid),{total:(m.total||0)+p,scoredRound:G.round}).catch(()=>{scoring=0});
+ }
+}
+function cmode(){
+ const m=me();
+ if(!room||!m)return "";
+ const ph=phase();
+ if(ph==="lobby"||ph==="over")return "l";
+ if(!G||!G.roles)return "";
+ if(G.roles[uid]==="hunter")return ph==="seek"&&cmAct(m)?"c":"";
+ if(G.roles[uid]==="hider"&&S(uid)!=="conv")return "h";
+ return "";
+}
+const locked=()=>!!G&&Object.values(P).some(y=>y.cmR===G.round&&y.cmT===uid&&y.cmN===1&&now()<(y.cmUntil||0));
+const canSend=()=>{const md=cmode();return !!md&&!(md==="h"&&locked())};
+const okImg=s=>typeof s==="string"&&s.length<150000&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(s);
+function chatR(){
+ const md=cmode(),cw=$("#cw"),m=me();
+ cw.hidden=!md;
+ if(!md){ck="";return}
+ const lk=md==="h"&&locked();
+ const L=md==="l"?C:HC.filter(c=>G&&c.r===G.round);
+ const key=md+"|"+(G?G.round:0)+"|"+L.length+"|"+(L[0]?L[0].at:0)+"|"+lk+"|"+(md==="c"?m.cmT:"");
+ if(key===ck)return;
+ ck=key;
+ $("#ct").textContent=md==="l"?"Chat lobby":md==="c"?"🎭 Chat hider (menyamar sebagai "+(P[m.cmT]?P[m.cmT].name:"?")+")":"🤫 Chat hider";
+ $("#cr").hidden=lk;
+ $("#cn").textContent=lk?"🔒 Chat terkunci sementara.":"";
+ $("#cl").innerHTML=L.map(c=>`<div><b>${esc(c.name)}:</b> ${c.text?esc(c.text):""}${okImg(c.img)?`<img class="ph" src="${c.img}" alt="foto">`:""}</div>`).join("")||'<div class="mu">Belum ada pesan.</div>';
+}
+async function sendC(t,img){
+ const m=me(),md=cmode();
+ if(!m||!canSend())return;
+ const d={name:md==="c"?(P[m.cmT]?P[m.cmT].name:"?"):m.name,at:now()};
+ if(t)d.text=t;
+ if(img)d.img=img;
+ if(md==="l")await push(R("chat"),d);
+ else{d.r=G.round;await push(R("hchat"),d)}
+}
+function fillLd(){
+ const m=me();
+ if(!G||!m||!G.roles||G.roles[uid]!=="hunter"||phase()!=="seek")return;
+ const q=qt(),cur=loadout(m);
+ if(cur.length>=q)return;
+ const k=G.round+":"+cur.join();
+ if(ldW===k)return;ldW=k;
+ const o={};
+ cur.concat(sh(["d","c","v"].filter(x=>!cur.includes(x))).slice(0,q-cur.length)).forEach(x=>o[x]=1);
+ update(R("players/"+uid),{ldR:G.round,ld:o}).catch(()=>{ldW=""});
+}
+function resVote(){
+ if(!V||!G||V.r!==G.round||V.res||!G.roles[uid])return;
+ if(V.by!==uid&&S(uid)!=="alive")return;
+ if(now()<V.end+(V.by===uid?0:3000+Math.random()*2000))return;
+ const al=Object.keys(G.roles).filter(k=>G.roles[k]==="hider"&&S(k)==="alive").sort();
+ if(!al.length)return;
+ const cnt={};al.forEach(k=>cnt[k]=0);
+ Object.values(V.v||{}).forEach(t=>{if(cnt[t]!==undefined)cnt[t]++});
+ const mx=Math.max(...al.map(k=>cnt[k])),cs=al.filter(k=>cnt[k]===mx),w=cs[hs(V.id)%cs.length];
+ update(R("vote"),{res:w});
+ update(R("players/"+w),{sr:G.round,st:"conv",stAt:now()});
+}
+function shrink(file){
+ return new Promise((ok,no)=>{
+  const im=new Image(),u=URL.createObjectURL(file);
+  im.onload=()=>{
+   URL.revokeObjectURL(u);
+   let s=720,q=.7;
+   const cv=document.createElement("canvas"),x=cv.getContext("2d");
+   for(let i=0;i<8;i++){
+    const r=Math.min(1,s/Math.max(im.width,im.height));
+    cv.width=Math.round(im.width*r);cv.height=Math.round(im.height*r);
+    x.drawImage(im,0,0,cv.width,cv.height);
+    const d=cv.toDataURL("image/jpeg",q);
+    if(d.length*.75<=100000||i===7)return ok(d);
+    q=Math.max(.4,q-.1);s=Math.max(320,s*.85);
+   }
+  };
+  im.onerror=()=>no();
+  im.src=u;
+ });
+}
+async function wl(){try{if(navigator.wakeLock)await navigator.wakeLock.request("screen")}catch(e){}}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")wl()});
+function unlock(){
+ try{
+  if(!ctx)ctx=new(window.AudioContext||window.webkitAudioContext)();
+  if(ctx.state!=="running")ctx.resume().then(()=>render());
+  wl();
+ }catch(e){}
+}
+function danger(){
+ if(!ctx)return;
+ const t=ctx.currentTime,o=ctx.createOscillator(),g=ctx.createGain();
+ o.type="square";
+ for(let i=0;i<10;i++)o.frequency.setValueAtTime(i%2?700:1000,t+i*.35);
+ g.gain.setValueAtTime(.9,t);g.gain.setValueAtTime(.9,t+3.4);g.gain.linearRampToValueAtTime(0,t+3.5);
+ o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+3.55);
+}
+function whistle(d){
+ if(!ctx)return;
+ const t=ctx.currentTime,o=ctx.createOscillator(),g=ctx.createGain(),l=ctx.createOscillator(),lg=ctx.createGain();
+ o.type="sine";o.frequency.setValueAtTime(1500,t);
+ for(let i=1;i<=d*2;i++)o.frequency.linearRampToValueAtTime(i%2?2600:1800,t+i*.5);
+ l.frequency.value=9;lg.gain.value=60;l.connect(lg);lg.connect(o.frequency);
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+.05);g.gain.setValueAtTime(1,t+d-.1);g.gain.linearRampToValueAtTime(0,t+d);
+ o.connect(g);g.connect(ctx.destination);o.start(t);l.start(t);o.stop(t+d+.05);l.stop(t+d+.05);
+}
+document.addEventListener("click",async e=>{
+ if(e.target.classList&&e.target.classList.contains("ph")){e.target.classList.toggle("z");return}
+ const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,m=me();unlock();
+ try{
+ if(a==="test"){await ctx.resume();danger()}
+ else if(a==="test2"){await ctx.resume();whistle(2)}
+ else if(a==="room"){const v=$("#rm").value.toLowerCase().replace(/[^a-z0-9]/g,"");if(v){room=v;localStorage.setItem("mh_room",v);start()}}
+ else if(a==="leave"){localStorage.removeItem("mh_room");location.reload()}
+ else if(a==="join"){const n=$("#nm").value.trim();if(n)await set(R("players/"+uid),{name:n,total:0})}
+ else if(a==="host")await set(R("host"),uid);
+ else if(a==="chat"){const i=$("#ci"),t=i.value.trim();if(t){i.value="";await sendC(t,"")}}
+ else if(a==="cam"){if(canSend())$("#cam").click()}
+ else if(a==="start"){
+  const nh=Math.min(2,Math.max(1,+$("#nh").value||2)),hm=+$("#hm").value||3,sm=+$("#sm").value||15,ids=sh(Object.keys(P)),roles={},tasks={};
+  ids.forEach((k,i)=>{roles[k]=i<nh?"hunter":"hider";if(i>=nh)tasks[k]=sh(TASKS).slice(0,4)});
+  const sp={};sh(ids.slice(nh)).slice(0,2).forEach(k=>sp[k]=1);
+  const n=now();
+  await set(R("game"),{state:"run",round:(G&&G.round||0)+1,roles,tasks,sp,conv:0,hideEnds:n+hm*60000,endsAt:n+(hm+sm)*60000});
+ }
+ else if(a==="end")await update(R("game"),{endsAt:now(),state:"over"});
+ else if(a==="reset"){if(confirm("Hapus semua pemain, skor, dan chat di ruangan ini?")){await set(R(""),null)}}
+ else if(a==="task"){
+  const i=done(m);if(i>=4||phase()==="over")return;
+  const v=inv(m),sp=G.sp&&G.sp[uid];let g=null;
+  if(sp){if(i===3)g="r"}else if(Math.random()<CH[i])g=Math.random()<.5?"f":"v";
+  if(g)v[g]=(v[g]||0)+1;
+  await update(R("players/"+uid),{tkR:G.round,tk:i+1,tkAt:now(),inv:v,invR:G.round});
+  if(g)ov("🎁<br>Dapat skill:<br>"+({f:"❄️ You better don’t move",v:"📢 There is so much voice",r:"✨ Bangkitkan"})[g],2500,"#1b7f3a",false);
+ }
+ else if(a==="skill"){
+  const s=b.dataset.s,v=inv(m);
+  if(!v[s]||S(uid)!=="alive"||phase()!=="seek")return;
+  const c=Object.keys(G.roles).filter(x=>s==="r"?(G.roles[x]==="hider"&&S(x)==="dead"):hunterNow(x));
+  if(!c.length){ov(s==="r"?"Belum ada yang mati.":"Belum ada target.",1800,"#555",false);return}
+  const t=c[Math.floor(Math.random()*c.length)];
+  v[s]--;
+  await update(R("players/"+uid),{inv:v,invR:G.round});
+  if(s==="r")await update(R("players/"+t),{sr:G.round,st:"alive"});
+  await set(R("ev/"+t),{id:rid(),k:s==="r"?"revive":s==="f"?"freeze":"voice",at:now()});
+ }
+ else if(a==="danger"){
+  if(G.roles[uid]!=="hunter"||phase()!=="seek"||!loadout(m).includes("d")||now()<dnReady(m))return;
+  const c=Object.keys(G.roles).filter(k=>G.roles[k]==="hider"&&S(k)==="alive");
+  if(!c.length)return;
+  const n=(m.dnR===G.round?m.dn||0:0)+1;
+  await update(R("players/"+uid),{dnR:G.round,dn:n,dnAt:now()});
+  await set(R("ev/"+c[Math.floor(Math.random()*c.length)]),{id:rid(),k:"danger",at:now()});
+ }
+ else if(a==="ld"){
+  if(phase()!=="hide"||G.roles[uid]!=="hunter")return;
+  const x=b.dataset.s,cur=loadout(m),q=qt(),i=cur.indexOf(x);
+  if(i>=0)cur.splice(i,1);else if(cur.length<q)cur.push(x);else if(q===1){cur.length=0;cur.push(x)}else return;
+  const o={};cur.forEach(y=>o[y]=1);
+  await update(R("players/"+uid),{ldR:G.round,ld:o});
+ }
+ else if(a==="vote"){
+  if(G.roles[uid]!=="hunter"||phase()!=="seek"||!loadout(m).includes("v")||m.vtR===G.round||voteAct()||now()<vtReady())return;
+  if(!Object.keys(G.roles).some(k=>G.roles[k]==="hider"&&S(k)==="alive"))return;
+  await update(R("players/"+uid),{vtR:G.round});
+  await set(R("vote"),{id:rid(),r:G.round,by:uid,end:now()+35000});
+ }
+ else if(a==="vv"){
+  if(!voteAct()||G.roles[uid]!=="hider"||S(uid)!=="alive"||(V.v&&V.v[uid])||S(b.dataset.k)!=="alive")return;
+  await set(R("vote/v/"+uid),b.dataset.k);
+ }
+ else if(a==="cm"){if(phase()==="seek"&&loadout(m).includes("c")&&!cmAct(m)){pk=true;render()}}
+ else if(a==="cmx"){pk=false;render()}
+ else if(a==="cmt"){
+  pk=false;
+  if(phase()!=="seek"||G.roles[uid]!=="hunter"||!loadout(m).includes("c")||cmAct(m)){render();return}
+  const k=b.dataset.k,rdy=m.cmR===G.round&&m.cmAt?m.cmAt+110000:0;
+  if(now()<rdy||S(k)!=="alive"){render();return}
+  await update(R("players/"+uid),{cmR:G.round,cmN:(m.cmR===G.round?m.cmN||0:0)+1,cmAt:now(),cmT:k,cmUntil:now()+30000});
+ }
+ else if(a==="caught"){if(S(uid)==="alive"&&!voteAct())await update(R("players/"+uid),{sr:G.round,st:"caught",by:b.dataset.k,stAt:now()})}
+ else if(a==="kill"){if(!voteAct())await update(R("players/"+b.dataset.k),{sr:G.round,st:"dead",stAt:now()})}
+ else if(a==="conv"){
+  if(G.roles[uid]!=="hunter"||(G.conv||0)>=2||voteAct())return;
+  await update(R("players/"+b.dataset.k),{sr:G.round,st:"conv"});
+  await update(R("game"),{conv:(G.conv||0)+1});
+ }
+ }catch(err){console.error(err);alert("Gagal: cek koneksi internet.")}
+});
+$("#cam").addEventListener("change",async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;try{await sendC("",await shrink(f))}catch(err){alert("Foto gagal dikirim.")}});
+$("#ci").addEventListener("keydown",e=>{if(e.key==="Enter")document.querySelector('[data-a="chat"]').click()});
+let started=false;
+function start(){
+ if(started)return;started=true;base="rooms/"+room;
+ $("#lv").hidden=false;
+ onValue(ref(db,".info/serverTimeOffset"),s=>{off=s.val()||0});
+ onValue(R("game"),s=>{G=s.val();render()});
+ onValue(R("players"),s=>{P=s.val()||{};render()});
+ onValue(R("host"),s=>{H=s.val();render()});
+ onValue(R("ev/"+uid),s=>{const e=s.val();if(!e||e.id===lastE)return;lastE=e.id;if(now()-e.at<8000)handleEv(e)});
+ onValue(R("vote"),s=>{
+  V=s.val();
+  if(V&&V.id!==lastVid&&now()<V.end){lastVid=V.id;if(G&&G.roles&&G.roles[uid]==="hider"&&S(uid)==="alive"&&navigator.vibrate)navigator.vibrate([500,200,500,200,500])}
+  if(V&&V.res&&V.id!==lastRes){lastRes=V.id;if(now()-V.end<10000)ov("🗳️<br>"+esc(P[V.res]?P[V.res].name:"?")+"<br>jadi tumbal &amp; sekarang hunter!",4000,"#7a3db5",false)}
+  render();
+ });
+ onValue(query(R("chat"),limitToLast(20)),s=>{C=Object.values(s.val()||{}).sort((x,y)=>y.at-x.at);chatR()});
+ onValue(query(R("hchat"),limitToLast(30)),s=>{HC=Object.values(s.val()||{}).sort((x,y)=>y.at-x.at);chatR()});
+ setInterval(()=>{const p=phase();if(p!==lastPh){lastPh=p;render()}tick()},1000);
+}
+if(room)start();else render();
+</script></body></html>
