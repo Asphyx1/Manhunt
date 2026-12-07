@@ -1,0 +1,1686 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Manhunt Villa</title>
+<style>
+:root{--bg:#f6f4ef;--cd:#fff;--tx:#1d1d1b;--mu:#6b6b66;--ac:#d9480f;--bd:#e3e0d8;--sh:none;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--bg:#161615;--cd:#222220;--tx:#f1efe8;--mu:#9a9890;--ac:#ff8a4c;--bd:#33332f}}
+body.th-hider{--bg:#edf3ee;--cd:#f8fbf8;--tx:#1a261d;--mu:#586b5c;--ac:#3b7a57;--bd:#cfe0d3}
+body.th-special{--bg:#eef3ec;--cd:#fbfaf4;--tx:#1d261c;--mu:#686953;--ac:#b5892e;--bd:#d9c48c;--sh:0 2px 10px rgba(181,137,46,.12)}
+body.th-hunter{--bg:#f5eded;--cd:#fcf8f8;--tx:#291a1a;--mu:#755a5a;--ac:#b8433e;--bd:#e3cccc}
+body.th-dead{--bg:#0b0708;--cd:#160d0f;--tx:#f4e4e6;--mu:#a87d82;--ac:#dc2626;--bd:#3f181d;--sh:0 2px 14px rgba(220,38,38,.18)}
+@media (prefers-color-scheme:dark){
+ body.th-hider{--bg:#131a15;--cd:#1b251e;--tx:#e8f0ea;--mu:#8fa394;--ac:#68a883;--bd:#2b3b30}
+ body.th-special{--bg:#141a15;--cd:#20241c;--tx:#f2efe4;--mu:#a39d84;--ac:#d6ae54;--bd:#5c4d28;--sh:0 2px 12px rgba(214,174,84,.12)}
+ body.th-hunter{--bg:#1c1313;--cd:#271b1b;--tx:#f3e8e8;--mu:#a68b8b;--ac:#d96b66;--bd:#3f2a2a}
+ body.th-dead{--bg:#0b0708;--cd:#160d0f;--tx:#f4e4e6;--mu:#a87d82;--ac:#dc2626;--bd:#3f181d;--sh:0 2px 14px rgba(220,38,38,.18)}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;transition:background-color .35s ease,color .35s ease}
+main{max-width:480px;margin:0 auto;padding:14px}
+h1{font-size:20px;margin:0 0 8px}h2{font-size:15px;margin:0 0 8px}
+.c{background:var(--cd);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:var(--sh);transition:background-color .35s ease,border-color .35s ease}
+.bomb-box{border:1.5px solid #dc2626;background:rgba(220,38,38,.07)}
+@media (prefers-color-scheme:dark){.bomb-box{background:rgba(220,38,38,.14)}}
+.kn-box{border:1.5px solid #3b82f6;background:rgba(59,130,246,.06)}
+@media (prefers-color-scheme:dark){.kn-box{background:rgba(59,130,246,.12)}}
+.big{font-size:44px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums}
+.role{font-size:28px;font-weight:700;text-align:center;color:var(--ac);margin-bottom:10px}
+.mu{color:var(--mu);font-size:14px}
+button{font:inherit;border:0;border-radius:10px;padding:11px 14px;background:var(--ac);color:#fff;font-weight:600;margin:3px 3px 3px 0;cursor:pointer}
+button.s{background:var(--bd);color:var(--tx)}button:disabled{opacity:.42;cursor:not-allowed}
+input{font:inherit;padding:10px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);width:100%}
+.r{display:flex;gap:8px;align-items:center}.r>*{flex:1}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 0;border-bottom:1px solid var(--bd)}
+#cl{max-height:320px;overflow:auto;margin-top:8px;overflow-wrap:anywhere}
+.cmsg{padding:2px 0}
+.tag-hit{background:rgba(250,204,21,.28);border-left:3px solid #eab308;padding:4px 8px;border-radius:6px;margin:3px 0}
+@media (prefers-color-scheme:dark){.tag-hit{background:rgba(250,204,21,.20);border-left-color:#facc15}}
+.tag-m{background:rgba(250,204,21,.45);color:inherit;font-weight:700;padding:0 3px;border-radius:4px}
+#atp{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;padding:7px;border-radius:10px;background:var(--bg);border:1px solid var(--bd);max-height:132px;overflow-y:auto}
+#atp[hidden]{display:none}
+.at-btn{padding:6px 10px;font-size:13.5px;border-radius:8px;margin:0;background:var(--ac);color:#fff;font-weight:600}
+.at-btn.all{background:#2563eb}
+#stbar{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+#stbar[hidden]{display:none}
+.st-pill{display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:999px;font-size:12.5px;font-weight:700;letter-spacing:.2px;border:1px solid transparent}
+.st-guard{background:rgba(22,163,74,.16);color:#15803d;border-color:rgba(22,163,74,.4)}
+.st-dead{background:rgba(220,38,38,.22);color:#fca5a5;border-color:rgba(220,38,38,.55)}
+.st-caught{background:rgba(217,119,6,.22);color:#fcd34d;border-color:rgba(217,119,6,.5)}
+.st-kn{background:rgba(37,99,235,.15);color:#1d4ed8;border-color:rgba(37,99,235,.38)}
+.st-warn{background:rgba(220,38,38,.16);color:#dc2626;border-color:rgba(220,38,38,.4)}
+@media (prefers-color-scheme:dark){
+ .st-guard{background:rgba(34,197,94,.2);color:#86efac;border-color:rgba(34,197,94,.45)}
+ .st-kn{background:rgba(59,130,246,.22);color:#93c5fd;border-color:rgba(59,130,246,.45)}
+ .st-warn{background:rgba(220,38,38,.22);color:#fca5a5;border-color:rgba(220,38,38,.5)}
+}
+.badge-ready{color:#16a34a;font-weight:700;font-size:13px}
+.badge-act{color:#d97706;font-weight:700;font-size:13px}
+.badge-cd{color:#dc2626;font-weight:700;font-size:13px;font-variant-numeric:tabular-nums}
+.badge-used{color:var(--mu);font-weight:600;font-size:13px}
+@media (prefers-color-scheme:dark){
+ .badge-ready{color:#4ade80}
+ .badge-act{color:#fbbf24}
+ .badge-cd{color:#f87171}
+}
+.ph{display:block;max-width:130px;border-radius:8px;margin:4px 0;cursor:pointer}.ph.z{max-width:100%}
+.gal-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:8px}
+.gal-item{border:1px solid var(--bd);border-radius:10px;padding:8px;background:var(--bg)}
+.gal-item .ph{max-width:100%;margin:4px 0 0}
+.gal-item.wide{grid-column:1/-1}
+.sk-item{padding:8px 0;border-bottom:1px solid var(--bd)}.sk-item:last-child{border-bottom:0;padding-bottom:0}
+.prep-card{position:relative;overflow:hidden;border-radius:18px;padding:26px 18px 22px;margin-bottom:12px;text-align:center;color:#fef3c7;background:radial-gradient(circle at 50% 28%,rgba(217,119,6,.34),transparent 66%),linear-gradient(170deg,#1c1917 0%,#292118 55%,#14110f 100%);border:2px solid #d97706;box-shadow:0 14px 36px rgba(0,0,0,.38),inset 0 0 28px rgba(245,158,11,.14)}
+.prep-crest{font-size:26px;letter-spacing:6px;margin-bottom:6px;filter:drop-shadow(0 2px 8px rgba(245,158,11,.45))}
+.prep-title{font-size:13px;font-weight:800;letter-spacing:2.2px;text-transform:uppercase;color:#fcd34d}
+.prep-num{font-size:92px;line-height:1.05;font-weight:900;font-variant-numeric:tabular-nums;color:#fbbf24;margin:10px 0 12px;text-shadow:0 0 24px rgba(251,191,36,.65),0 4px 12px rgba(0,0,0,.6)}
+.prep-num.pop{animation:prepPop .55s cubic-bezier(.22,1.25,.36,1)}
+@keyframes prepPop{0%{transform:scale(1.36);filter:brightness(1.35)}100%{transform:scale(1);filter:brightness(1)}}
+.prep-bar-wrap{width:100%;height:10px;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid rgba(251,191,36,.35);overflow:hidden;margin:8px 0 14px}
+.prep-bar{height:100%;width:100%;border-radius:999px;background:linear-gradient(90deg,#b45309,#f59e0b,#fde68a);box-shadow:0 0 12px rgba(245,158,11,.7);transition:width .1s linear}
+.prep-sub{font-size:14px;color:#fde68a;font-weight:600;line-height:1.4}
+.prep-note{font-size:12.5px;color:#d6d3d1;margin-top:8px}
+#ann{position:fixed;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:25;max-width:452px;width:calc(100% - 24px);pointer-events:none;background:rgba(24,24,23,.92);color:#fff;border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:9px 14px;font-size:13.5px;font-weight:600;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.24);backdrop-filter:blur(6px)}
+@keyframes bombPulseRed{0%,100%{box-shadow:0 4px 14px rgba(220,38,38,.28),0 0 0 0 rgba(220,38,38,.45)}50%{box-shadow:0 4px 18px rgba(220,38,38,.45),0 0 0 5px rgba(220,38,38,0)}}
+@keyframes bombPulseAmber{0%,100%{box-shadow:0 4px 14px rgba(217,119,6,.25),0 0 0 0 rgba(217,119,6,.4)}50%{box-shadow:0 4px 18px rgba(217,119,6,.4),0 0 0 5px rgba(217,119,6,0)}}
+#bombpill{position:fixed;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:24;max-width:452px;width:auto;padding:7px 14px;border-radius:999px;font-size:13px;font-weight:700;text-align:center;cursor:pointer;backdrop-filter:blur(6px);white-space:nowrap}
+#bombpill[hidden]{display:none}
+#bombpill.holder{background:rgba(153,27,27,.94);color:#fef2f2;border:1.5px solid #f87171;animation:bombPulseRed 1.6s infinite}
+#bombpill.defuser{background:rgba(146,64,14,.94);color:#fffbeb;border:1.5px solid #fbbf24;animation:bombPulseAmber 1.8s infinite}
+#cw.cw-bomb-holder{border:1.5px solid #dc2626}
+#cw.cw-bomb-defuser{border:1.5px solid #d97706}
+#bombcstrip{font-size:12.5px;font-weight:700;padding:6px 10px;border-radius:8px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:6px}
+#bombcstrip[hidden]{display:none}
+#bombcstrip.holder{background:rgba(220,38,38,.12);color:#dc2626;border:1px solid rgba(220,38,38,.4);cursor:pointer}
+#bombcstrip.defuser{background:rgba(217,119,6,.14);color:#b45309;border:1px solid rgba(217,119,6,.45);cursor:pointer}
+@media (prefers-color-scheme:dark){
+ #bombcstrip.holder{background:rgba(220,38,38,.2);color:#fca5a5;border-color:rgba(248,113,113,.45)}
+ #bombcstrip.defuser{background:rgba(217,119,6,.22);color:#fcd34d;border-color:rgba(251,191,36,.45)}
+}
+#ov{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;text-align:center;color:#fff;font-size:30px;font-weight:800;padding:20px;line-height:1.3}
+#ov[hidden],#cfm[hidden],#ann[hidden],.r[hidden]{display:none}
+#cfm{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.62);display:flex;align-items:center;justify-content:center;padding:18px}
+#cfm .box{background:var(--cd);color:var(--tx);border:1px solid var(--bd);border-radius:16px;padding:18px;max-width:340px;width:100%;text-align:center;box-shadow:0 12px 32px rgba(0,0,0,.35)}
+</style></head><body><main>
+<h1>🏚️ Manhunt Villa</h1>
+<div id="stbar" hidden></div>
+<div id="m"><div class="mu">Memuat…</div></div>
+<div id="cw" class="c" hidden><h2 id="ct">Chat</h2><div id="bombcstrip" data-a="jumpbomb" hidden></div><div id="atp" hidden></div><div class="r" id="cr"><input id="ci" placeholder="Tulis pesan… (@nama / @all)" maxlength="140" autocomplete="off"><button class="s" data-a="cam" style="flex:0">📷</button><button data-a="chat" style="flex:0">Kirim</button></div><div id="cn" class="mu"></div><input id="cam" type="file" accept="image/*" capture="environment" hidden><div id="cl"></div></div>
+<input id="tcam" type="file" accept="image/*" capture="user" hidden>
+<button class="s" data-a="leave" id="lv" hidden>Keluar ruangan</button>
+</main>
+<div id="bombpill" data-a="jumpbomb" hidden></div>
+<div id="ann" hidden></div>
+<div id="ov" hidden></div>
+<div id="cfm" hidden><div class="box"><div id="cfmt" style="font-weight:700;font-size:17px;margin-bottom:14px"></div><div class="r"><button data-a="cfmy">Yessir</button><button class="s" data-a="cfmn">Kaga</button></div></div></div>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import {getDatabase,ref,set,update,onValue,push,query,limitToLast} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+const app=initializeApp({
+ apiKey:"AIzaSyAhr42jLrOiNkN_4p-DGpRhO4gqerP45_A",
+ authDomain:"manhunt-f796c.firebaseapp.com",
+ databaseURL:"https://manhunt-f796c-default-rtdb.asia-southeast1.firebasedatabase.app",
+ projectId:"manhunt-f796c",
+ appId:"1:1038848691955:web:cdc768c7f23ac557507186"
+});
+const db=getDatabase(app);
+const TASKS=[
+ "Selfie di depan kulkas dapur sambil tanganmu pose ☝️ (1 jari).",
+ "Selfie di dekat kompor dapur sambil tanganmu pose 🖐️ (5 jari).",
+ "Selfie di dekat tempat cuci piring dapur sambil tanganmu pose 🤙.",
+ "Selfie di depan TV ruang tamu sambil tanganmu pose ✌️.",
+ "Selfie di dekat sofa ruang tamu sambil tanganmu pose 👍.",
+ "Selfie di dekat meja ruang tamu sambil mengacungkan 3 jari.",
+ "Selfie di dekat kursi atau meja teras sambil tanganmu pose ✊ (mengepal).",
+ "Selfie di area sandal teras sambil mengacungkan 4 jari.",
+ "Selfie di depan pintu kamar mandi dari luar sambil tanganmu pose 🖐️ (5 jari).",
+ "Selfie di dekat tembok paling ujung lantai atas sambil tanganmu pose ✌️.",
+ "Selfie di anak tangga paling atas sambil tanganmu pose 🤟.",
+ "Selfie di dekat dinding luar rumah di halaman sambil tanganmu pose 👍.",
+ "Selfie di dekat tanaman atau rumput halaman sambil tanganmu pose ✌️.",
+ "Selfie di dekat kasur kamar tidur sambil tanganmu pose 🖐️ (5 jari).",
+ "Selfie di depan jendela kamar tidur dari dalam sambil tanganmu pose ☝️ (1 jari).",
+ "Selfie di dekat gagang pintu teras depan sambil tanganmu pose ✌️.",
+ "Selfie di dekat keran kamar mandi sambil mengacungkan 3 jari.",
+ "Selfie di dekat pagar tangga lantai atas sambil tanganmu pose 👍.",
+ "Selfie di dekat pagar atau pintu halaman luar sambil mengacungkan 4 jari.",
+ "Selfie di depan pintu kamar tidur dari dalam sambil tanganmu pose 👌.",
+ "Selfie dengan 1 hider lain sambil membuat pose 🫶🏻."
+];
+const TZ=[["dapur"],["dapur"],["dapur"],["tamu"],["tamu"],["tamu"],["teras"],["teras"],["mandi"],["atas"],["atas"],["halaman"],["halaman"],["kamar"],["kamar"],["teras"],["mandi"],["atas"],["halaman"],["kamar"],[]];
+const CH=[.1,.32,.5,.9];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const escRe=s=>String(s).replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+const rid=()=>Math.random().toString(36).slice(2,9);
+const genCode3=(exclude="")=>{const abc="BCDFGHJKLMNPQRSTVWXYZ";let code="";do{code=abc[Math.floor(Math.random()*abc.length)]+abc[Math.floor(Math.random()*abc.length)]+abc[Math.floor(Math.random()*abc.length)]}while(exclude&&code===String(exclude).toUpperCase());return code};
+let uid=localStorage.getItem("mh_uid");
+if(!uid){uid="p"+rid()+Date.now().toString(36);localStorage.setItem("mh_uid",uid)}
+let room=localStorage.getItem("mh_room")||"",base="",G=null,P={},C=[],HC=[],TP={},H=null,off=0,scoring=0,lastPh="",ck="",ctx=null,lastE=null,ovT=0,ovInt=null,pk=false,pkGuard=false,lastAct=false,ldW="",V=null,lastVA=false,lastVid="",lastRes="",B=null,lastBA=false,lastBombRes="",lastNerdCd=false,lastTkCd=false,lastPrepKey="",playedStartRound=0,bombErr="",nerdErr="",chatWarn="",bombVibT=null,cfmAct="",cfmTarget="",vibMsg="",motMsg="",motTesting=false,showGuide=false,guideTab="skills",tkBusy=false,mCleanup=null,freezeActive=false,evSeq=0;
+let annQ=[],annBusy=false,seenAnns=new Set(),annInit=false,seenCaught=new Set(),wasJoined=false,leavingSelf=false,unsubs=[],prepTid=null,tickTid=null;
+let motionOk=typeof DeviceMotionEvent!=="undefined"&&typeof DeviceMotionEvent.requestPermission!=="function";
+const now=()=>Date.now()+off;
+const R=p=>ref(db,base+"/"+p);
+const me=()=>P[uid];
+const host=()=>H===uid;
+const sh=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+const fmt=ms=>{ms=Math.max(0,ms);const s=Math.ceil(ms/1000);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
+const S=k=>{if(!G||!G.roles||!G.roles[k])return "";if(G.roles[k]==="hunter")return "hunter";const p=P[k];return p&&p.sr===G.round&&p.st?p.st:"alive"};
+const hunterNow=k=>{const s=S(k);return s==="hunter"||s==="conv"};
+const isDeadHider=(k=uid)=>!!G&&!!G.roles&&G.roles[k]==="hider"&&(S(k)==="dead"||S(k)==="caught");
+const hasGuard=k=>{const p=P[k];return !!G&&!!p&&S(k)==="alive"&&p.guardR===G.round&&!!p.guard};
+const spRole=(k=uid)=>(G&&G.sp&&G.sp[k])||"";
+const hasKnowledge=(k=uid)=>!!G&&!!G.roles&&G.roles[k]==="hider"&&(spRole(k)==="nerd"||(!!P[k]&&P[k].knR===G.round&&!!P[k].kn));
+const redeemCount=()=>!G?0:Object.keys(G.roles||{}).filter(k=>G.roles[k]==="hider"&&spRole(k)!=="nerd"&&P[k]&&P[k].knR===G.round&&!!P[k].kn).length;
+const ldCdMs=()=>Math.max(10000,120000-10000*redeemCount());
+const lkReady=p=>p&&G&&p.lkR===G.round&&p.lkAt?p.lkAt+ldCdMs():0;
+const nerdCodeCdMs=()=>!G?0:Math.max(0,(G.nerdCodeReadyAt||0)-now());
+const hSkillRem=()=>!G?0:Math.max(0,(G.hSkillUntil||0)-now());
+const inv=p=>p&&p.invR===G.round&&p.inv?{...p.inv}:{};
+const done=p=>p&&p.tkR===G.round?p.tk||0:0;
+const nhCount=()=>G&&G.roles?Object.keys(G.roles).filter(k=>G.roles[k]==="hunter").length:2;
+const qt=()=>nhCount()===1?2:1;
+const maxConv=()=>nhCount()===1?3:2;
+const loadout=p=>p&&G&&p.ldR===G.round&&p.ld?Object.keys(p.ld):[];
+const takenByOther=sk=>!!G&&!!G.roles&&Object.keys(G.roles).some(k=>k!==uid&&G.roles[k]==="hunter"&&loadout(P[k]).includes(sk));
+const cmAct=p=>!!p&&!!G&&p.cmR===G.round&&now()<(p.cmUntil||0);
+const SK=[["d","🚨 Skill Bahaya"],["c","🎭 Penyusup Chat"],["v","🗳️ Voting Tumbal"],["b","☠️ Soul Bomb Link"]];
+const voteAct=()=>!!V&&!!G&&V.r===G.round&&now()<V.end;
+const bombAct=()=>!!B&&!!G&&B.r===G.round&&B.status==="active"&&now()<B.end;
+const isDefuser=()=>bombAct()&&B.defuser===uid;
+const bmReady=p=>p&&p.bmR===G.round&&p.bmReadyAt?p.bmReadyAt:0;
+const vtReady=()=>{const ex=G&&G.vtExR===G.round?G.vtEx||0:0;return G.hideEnds+600000-30000*Object.keys(G.roles).filter(k=>G.roles[k]==="hider").reduce((a,k)=>a+done(P[k]),0)+ex};
+const hs=t=>{let h=0;for(const c of String(t))h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)};
+const dnReady=p=>{const n=p.dnR===G.round?p.dn||0:0;const ex=p.dnExR===G.round?p.dnEx||0:0;return (n?p.dnAt:G.hideEnds)+(n?Math.min(60,20+10*n):20)*1000+ex};
+const tkReady=p=>((p.tkR===G.round?p.tkAt:G.hideEnds)||0)+20000;
+function getCoolingHunterSkills(){
+ if(!G||!G.roles||phase()!=="seek")return [];
+ const t=now(),list=[];
+ Object.keys(G.roles).forEach(hk=>{
+  if(G.roles[hk]!=="hunter")return;
+  const hp=P[hk]||{},ld=loadout(hp);
+  if(ld.includes("d")&&dnReady(hp)>t)list.push({hk,sk:"d"});
+  if(ld.includes("c")&&!cmAct(hp)&&hp.cmR===G.round&&hp.cmAt&&(hp.cmAt+110000>t))list.push({hk,sk:"c"});
+  if(ld.includes("v")&&hp.vtR!==G.round&&!voteAct()&&vtReady()>t)list.push({hk,sk:"v"});
+  if(ld.includes("b")&&!bombAct()&&bmReady(hp)>t)list.push({hk,sk:"b"});
+ });
+ return list;
+}
+function assignTasks(hiders){
+ if(!hiders||!hiders.length)return {};
+ const zoneTaskCount=20;
+ let bestRes=null,bestPen=Infinity;
+ for(let attempt=0;attempt<40;attempt++){
+  const res={},usedT={},usedZ={},gCnt=new Array(zoneTaskCount).fill(0),gZone={};
+  hiders.forEach(h=>{res[h]=[null,null,null,null];usedT[h]=new Set();usedZ[h]={}});
+  if(hiders.length>=2){
+   const picked=sh(hiders).slice(0,4),slots=sh([0,1,2,3]);
+   picked.forEach((h,idx)=>{res[h][slots[idx]]=TASKS[20]});
+  }
+  let pen=0;
+  for(let slot=0;slot<4;slot++){
+   const slotZ={};
+   for(const h of sh(hiders)){
+    if(res[h][slot]!==null)continue;
+    let bestI=0,bestS=Infinity;
+    for(let i=0;i<zoneTaskCount;i++){
+     if(usedT[h].has(i))continue;
+     const zs=TZ[i];
+     const repZ=zs.reduce((a,z)=>a+(usedZ[h][z]||0),0);
+     const crowd=zs.reduce((a,z)=>a+(slotZ[z]||0),0);
+     const zGlob=zs.reduce((a,z)=>a+(gZone[z]||0),0);
+     const sc=repZ*1000+crowd*100+zGlob*10+gCnt[i]*3+Math.random()*.5;
+     if(sc<bestS){bestS=sc;bestI=i}
+    }
+    TZ[bestI].forEach(z=>{
+     if((usedZ[h][z]||0)>0)pen+=1000;
+     if((slotZ[z]||0)>0)pen+=100;
+    });
+    res[h][slot]=TASKS[bestI];
+    usedT[h].add(bestI);
+    gCnt[bestI]++;
+    TZ[bestI].forEach(z=>{
+     slotZ[z]=(slotZ[z]||0)+1;
+     usedZ[h][z]=(usedZ[h][z]||0)+1;
+     gZone[z]=(gZone[z]||0)+1;
+    });
+   }
+  }
+  if(pen<bestPen){bestPen=pen;bestRes=res}
+  if(bestPen===0)break;
+ }
+ return bestRes;
+}
+function pushAnn(text,hideFromHunter=false){
+ if(!G||!G.round)return;
+ push(R("anns"),{r:G.round,text,hideFromHunter:!!hideFromHunter,at:now()}).catch(()=>{});
+}
+function nextAnn(){
+ if(annBusy)return;
+ if(!annQ.length){$("#ann").hidden=true;return}
+ annBusy=true;
+ const txt=annQ.shift(),el=$("#ann");
+ el.textContent=txt;el.hidden=false;
+ setTimeout(()=>{annBusy=false;nextAnn()},3200);
+}
+function phase(){
+ if(!G||!G.state||G.state==="lobby")return "lobby";
+ if(G.state==="over")return "over";
+ const hs=Object.keys(G.roles).filter(k=>G.roles[k]==="hider");
+ if(!hs.some(k=>S(k)==="alive")||now()>=G.endsAt)return "over";
+ if(G.prepEnds&&now()<G.prepEnds)return "prep";
+ return now()<G.hideEnds?"hide":"seek";
+}
+function applyTheme(){
+ const ph=phase(),role=G&&G.roles&&G.roles[uid],cl=document.body.classList;
+ cl.remove("th-hider","th-special","th-hunter","th-dead");
+ if((ph==="hide"||ph==="seek")&&role){
+  if(hunterNow(uid))cl.add("th-hunter");
+  else if(isDeadHider(uid))cl.add("th-dead");
+  else if(spRole(uid))cl.add("th-special");
+  else cl.add("th-hider");
+ }
+}
+function renderStatusBar(){
+ const bar=$("#stbar"),ph=phase(),role=G&&G.roles&&G.roles[uid],m=me();
+ if(!bar)return;
+ if(!room||!m||(ph!=="hide"&&ph!=="seek")||!role){bar.hidden=true;bar.innerHTML="";return}
+ const pills=[];
+ if(isDeadHider(uid)){
+  if(S(uid)==="dead")pills.push('<span class="st-pill st-dead">💀 KAMU SUDAH MATI · Mode Penonton</span>');
+  else pills.push('<span class="st-pill st-caught">🟡 KAMU TERTANGKAP · Menunggu Hunter</span>');
+ }else if(role==="hider"&&S(uid)==="alive"){
+  if(hasGuard(uid))pills.push('<span class="st-pill st-guard">🛡️ GUARD AKTIF · Kebal 1x Skill Hunter</span>');
+  if(hasKnowledge(uid))pills.push('<span class="st-pill st-kn">🧠 KNOWLEDGE AKTIF</span>');
+  if(bombAct()&&B.holder===uid)pills.push('<span class="st-pill st-warn">💣 PEMEGANG BOM</span>');
+  if(bombAct()&&B.defuser===uid)pills.push('<span class="st-pill st-caught">🔑 DEFUSER BOM</span>');
+ }else if(hunterNow(uid)&&cmAct(m)){
+  pills.push('<span class="st-pill st-warn">🎭 MENYAMAR: '+esc(P[m.cmT]?P[m.cmT].name:"?")+'</span>');
+ }
+ if(!pills.length){bar.hidden=true;bar.innerHTML="";return}
+ bar.innerHTML=pills.join("");
+ bar.hidden=false;
+}
+function syncBombVib(){
+ const need=phase()==="seek"&&bombAct()&&B.holder===uid;
+ if(need&&!bombVibT){
+  if(navigator.vibrate)navigator.vibrate([250,100,250]);
+  bombVibT=setInterval(()=>{if(navigator.vibrate)navigator.vibrate([250,100,250])},2500);
+ }else if(!need&&bombVibT){
+  clearInterval(bombVibT);bombVibT=null;
+ }
+}
+function syncBombIndicators(){
+ const pill=$("#bombpill"),cw=$("#cw"),strip=$("#bombcstrip");
+ const active=phase()==="seek"&&bombAct()&&(B.holder===uid||B.defuser===uid);
+ if(!active){
+  if(pill){pill.hidden=true;pill.className=""}
+  if(cw)cw.classList.remove("cw-bomb-holder","cw-bomb-defuser");
+  if(strip){strip.hidden=true;strip.className="";strip.innerHTML=""}
+  return;
+ }
+ const rem=Math.max(0,Math.ceil((B.end-now())/1000));
+ const isHolder=B.holder===uid;
+ if(pill){
+  pill.className=isHolder?"holder":"defuser";
+  pill.textContent=isHolder
+   ?`💣 BOM AKTIF · Sisa ${rem} d (Tap untuk Defuse)`
+   :`🔑 DEFUSER BOM · Kode: ${B.code} (${rem} d)`;
+  pill.hidden=false;
+ }
+ if(cw){
+  cw.classList.toggle("cw-bomb-holder",isHolder);
+  cw.classList.toggle("cw-bomb-defuser",!isHolder);
+ }
+ if(strip){
+  strip.className=isHolder?"holder":"defuser";
+  strip.innerHTML=isHolder
+   ?`<span>💣 BOM AKTIF · Sisa <b>${rem} d</b></span><span style="text-decoration:underline">Tap Defuse ↑</span>`
+   :`<span>🔑 DEFUSER · Kode: <b style="letter-spacing:2px">${esc(B.code)}</b></span><span>Sisa <b>${rem} d</b></span>`;
+  strip.hidden=false;
+ }
+}
+function jumpToBombBox(){
+ const box=$("#bombbox");
+ if(box)box.scrollIntoView({behavior:"smooth",block:"center"});
+ const inp=$("#bcode");
+ if(inp)setTimeout(()=>inp.focus({preventScroll:true}),320);
+}
+function checkCaughtVib(){
+ if(!G||!G.round||phase()!=="seek")return;
+ Object.entries(P).forEach(([hk,hp])=>{
+  if(hp&&hp.sr===G.round&&hp.st==="caught"&&hp.by===uid){
+   const key=G.round+":"+hk+":"+(hp.stAt||0);
+   if(!seenCaught.has(key)){
+    seenCaught.add(key);
+    if(now()-(hp.stAt||now())<15000&&navigator.vibrate){
+     navigator.vibrate([500,150,500,150,500]);
+    }
+   }
+  }
+ });
+}
+function pts(k){
+ const x=P[k];if(!x)return 0;
+ const caps=Object.values(P).filter(y=>y.sr===G.round&&y.by===k&&y.st&&y.st!=="alive").length;
+ if(G.roles[k]==="hunter")return 20*caps;
+ const e=S(k)==="alive"?Math.min(now(),G.endsAt):(x.stAt||G.endsAt);
+ return Math.floor(Math.max(0,e-G.hideEnds)/10000)+10*done(x)+15*caps;
+}
+function board(){
+ const a=Object.entries(P).sort((x,y)=>(y[1].total||0)-(x[1].total||0));
+ const canKick=host()&&(phase()==="lobby"||phase()==="over");
+ return a.map(([k,p])=>`<div class="row"><span>${esc(p.name)}${k===uid?" (kamu)":""}${k===H?" 👑":""}</span><span><b>${p.total||0}</b>${canKick&&k!==uid?` <button class="s" data-a="kick" data-k="${esc(k)}" style="padding:4px 9px;font-size:12.5px;margin:0 0 0 6px;background:rgba(220,38,38,.16);color:#dc2626;border:1px solid rgba(220,38,38,.35)">Kick</button>`:""}</span></div>`).join("")||'<div class="mu">Belum ada pemain.</div>';
+}
+function roster(){
+ const T={hunter:["🔦 Hunter",0],conv:["🔦 Hunter (tangkapan)",0],alive:["🟢 Hidup",1],caught:["🟡 Tertangkap",2],dead:["💀 Mati",3]};
+ const ks=Object.keys(G.roles).sort((a,b)=>T[S(a)][1]-T[S(b)][1]);
+ return `<div class="c"><h2>Status pemain</h2>${ks.map(k=>`<div class="row"><span>${esc(P[k]?P[k].name:"?")}${G.roles[k]==="hider"?` <b>${done(P[k])}/4</b>`:""}${k===uid?" (kamu)":""}</span><span class="mu">${T[S(k)][0]}</span></div>`).join("")}</div>`;
+}
+function taskGallery(){
+ if(!G||!G.roles)return "";
+ const hiders=Object.keys(G.roles).filter(k=>G.roles[k]==="hider");
+ if(!hiders.length)return "";
+ const rPhotos=(TP&&TP[G.round])||{};
+ return `<div class="c"><h2>📸 Galeri Bukti Task (Ronde ${G.round})</h2><div class="mu">Tap foto untuk memperbesar.</div>${hiders.map(k=>{
+  const p=P[k],nm=p?p.name:"?",cnt=done(p),pMap=rPhotos[k]||{};
+  const items=[];
+  for(let idx=0;idx<4;idx++){
+   const it=pMap[idx];
+   if(it&&okImg(it.img)){
+    items.push(`<div class="gal-item" data-gitem="1"><div style="font-weight:600;font-size:13px">Task ${idx+1}</div><div class="mu" style="font-size:12px">${esc(it.task||((G.tasks&&G.tasks[k]||[])[idx]||""))}</div><img class="ph" src="${it.img}" alt="Task ${idx+1}"></div>`);
+   }
+  }
+  return `<div style="margin-top:10px;padding-top:8px;border-top:1px solid var(--bd)"><div class="row" style="border:0;padding:0"><b>${esc(nm)}${k===uid?" (kamu)":""}</b><span class="mu">${cnt}/4 task</span></div>${items.length?`<div class="gal-grid">${items.join("")}</div>`:`<div class="mu" style="font-size:13px;margin-top:4px">Belum ada foto bukti task.</div>`}</div>`;
+ }).join("")}</div>`;
+}
+function skillGuide(){
+ if(!showGuide)return "";
+ const tabs=`<div class="r" style="margin-bottom:10px"><button class="${guideTab==="flow"?"":"s"}" data-a="gtab" data-t="flow" style="margin:0">🗺️ Alur Permainan</button><button class="${guideTab==="skills"?"":"s"}" data-a="gtab" data-t="skills" style="margin:0">📖 Panduan Skill &amp; Role</button></div>`;
+ if(guideTab==="flow"){
+  return `<div class="c">
+   ${tabs}
+   <h2>🗺️ Alur Permainan dari Awal sampai Akhir</h2>
+   <div class="mu" style="margin-bottom:6px">Ikuti tahapan berikut agar seluruh pemain memahami jalannya permainan Manhunt Villa secara runtut dari awal hingga akhir ronde.</div>
+   <div class="sk-item"><b>1. Persiapan di Lobby</b><div class="mu">Semua pemain berkumpul di ruangan yang sama dengan memasukkan kode ruangan yang identik, lalu mengetikkan nama panggilan masing-masing. Sebelum ronde dimulai, setiap pemain sangat disarankan menekan tombol tes suara, tes getar, dan tes sensor gerak agar izin perangkat aktif serta volume media sudah maksimal. Setelah seluruh pemain siap di lobby, satu orang menekan tombol <b>Jadi host</b> untuk mengatur jumlah Hunter (1–2 orang), durasi fase sembunyi, serta durasi fase pencarian lalu memulai ronde.</div></div>
+   <div class="sk-item"><b>2. Pembagian Role Rahasia</b><div class="mu">Begitu host memulai permainan, sistem secara otomatis mengacak peran rahasia seluruh pemain menjadi dua kubu: <b>Tim Hunter</b> dan <b>Tim Hider</b>. Di dalam Tim Hider, sistem juga menunjuk maksimal satu pemain sebagai <b>⛑️ Medic Hider</b> dan satu pemain sebagai <b>🤓 Nerd Hider</b> (apabila jumlah Hider mencukupi), sementara sisanya berperan sebagai Hider biasa. Pada saat yang sama, setiap Hider menerima daftar 4 misi lokasi (<b>Task</b>) yang berbeda-beda, sedangkan para Hunter memilih loadout skill yang akan dibawa berburu.</div></div>
+   <div class="sk-item"><b>3. Fase Sembunyi (Hide Phase)</b><div class="mu">Permainan dibuka dengan hitung mundur Fase Sembunyi. Selama timer ini berjalan, seluruh Hunter wajib menutup mata di titik awal dan dilarang mengintip pergerakan lawan. Di sisi lain, para Hider segera menyebar ke seluruh penjuru area permainan untuk mencari tempat persembunyian terbaik sekaligus merencanakan rute pengerjaan Task—namun tombol penyelesaian Task baru dapat ditekan setelah jeda awal selesai agar permainan tetap adil.</div></div>
+   <div class="sk-item"><b>4. Fase Cari (Seek Phase)</b><div class="mu">Ketika waktu sembunyi habis, Fase Cari resmi dimulai dan Hunter mulai menyisir area untuk memburu para Hider. Di fase inilah ketegangan memuncak: para Hider harus diam-diam berkeliling menyelesaikan 4 Task dengan mengambil foto bukti selfie di lokasi yang ditentukan untuk meraih poin tambahan serta membuka skill kejutan, sementara Medic Hider dan Nerd Hider memanfaatkan kemampuan spesial mereka untuk melindungi rekan maupun memperlambat skill Hunter. Sebaliknya, Hunter menggunakan skill taktis seperti alarm bahaya, penyamaran chat, voting tumbal, hingga bom waktu untuk memecah konsentrasi Hider. Jika seorang Hider tersentuh oleh Hunter, ia wajib menekan tombol tertangkap di layarnya; Hunter kemudian dapat memilih untuk langsung membunuhnya atau mengubahnya menjadi Hunter tambahan (sesuai batas kuota ronde).</div></div>
+   <div class="sk-item"><b>5. Akhir Ronde &amp; Perhitungan Skor</b><div class="mu">Ronde akan berakhir secara otomatis apabila waktu pencarian habis dengan masih ada Hider yang bertahan hidup, atau lebih cepat jika seluruh Hider berhasil ditangkap dan dihabisi oleh Hunter. Setelah ronde selesai, semua pemain kembali ke layar rekap untuk melihat perolehan poin masing-masing—baik dari lamanya bertahan hidup, jumlah Task yang tuntas, maupun jumlah tangkapan—sekaligus membuka <b>Galeri Bukti Task</b> yang berisi seluruh foto selfie misi para Hider sebelum memulai ronde berikutnya.</div></div>
+  </div>`;
+ }
+ return `<div class="c">
+  ${tabs}
+  <h2>📖 Panduan Semua Skill &amp; Role</h2>
+  <div style="font-weight:700;color:var(--ac);margin:6px 0 2px">🫥 Tim Hider &amp; Role Spesial</div>
+  <div class="mu" style="margin-bottom:4px">Hider biasa mendapat skill acak tiap selesai foto Task. Setiap role spesial terpilih <b>maksimal &amp; guaranteed 1 orang</b> per ronde.</div>
+  <div class="sk-item"><b>❄️ You better don’t move</b><div class="mu">Mengirim peringatan 3 detik ke <b>semua Hunter</b> (asli &amp; tangkapan). Setelah peringatan habis, semua Hunter <b>dilarang bergerak selama 5 detik</b>. Jika ada yang gerak, HP-nya langsung bunyi <b>suara siul 10 detik</b>!</div></div>
+  <div class="sk-item"><b>📢 There is so much voice</b><div class="mu">Mengirim peringatan 3 detik ke <b>semua Hunter</b> (asli &amp; tangkapan), lalu HP semua Hunter langsung mengeluarkan <b>suara siul keras selama 5 detik</b> biar ketahuan posisinya.</div></div>
+  <div class="sk-item"><b>⛑️ Medic Hider (1 orang/ronde)</b><div class="mu">Setiap selesai <b>1 Task</b> mendapat 1 skill sekali pakai <b>🛡️ Guard</b> yang bisa dipasang ke Hider hidup mana pun (termasuk diri sendiri), <b>tidak bisa ditumpuk</b> pada yang sudah punya Guard. Guard membatalkan <b>1 skill Hunter apa pun</b> yang mengenai target (skill Hunter tetap cooldown/terpakai), namun <b>tidak</b> mencegah tertangkap fisik. Saat selesai <b>4/4 Task</b>, Medic Hider juga mendapat <b>💖 Revive</b> untuk menghidupkan kembali 1 Hider yang mati/tertangkap.</div></div>
+  <div class="sk-item"><b>🤓 Nerd Hider (1 orang/ronde)</b><div class="mu">Memiliki <b>kode rahasia 3 huruf konsonan</b> (tanpa huruf vokal, tidak boleh dikirim di chat!). Hider lain yang me-redeem kode tersebut membuka panel <b>🧠 Knowledge</b> (melihat status &amp; cooldown skill Hunter secara live) dan mempercepat cooldown skill <b>⏳ Lockdown</b> milik Nerd Hider sebesar <b>-10 detik permanen</b> di ronde itu (CD awal 120 d). Setiap kali berhasil di-redeem, kode langsung masuk <b>cooldown 2 menit</b> dan kode 3 huruf konsonan baru yang berbeda baru akan muncul setelah cooldown selesai. Skill <b>⏳ Lockdown</b> menambah <b>+15 detik</b> ke semua skill Hunter yang sedang cooldown saat itu (hanya bisa dipakai jika ada skill Hunter yang sedang cooldown).</div></div>
+  <div class="sk-item"><b>💀 Status Mati / Tertangkap</b><div class="mu">Hider yang sudah mati/tertangkap layarnya berubah menjadi tema hitam-merah, tidak bisa mengirim chat lagi, namun tetap bisa membaca seluruh isi chat secara live.</div></div>
+  <div style="font-weight:700;color:var(--ac);margin:12px 0 2px">🔦 Skill Tim Hunter</div>
+  <div class="mu" style="margin-bottom:4px">Dipilih saat fase sembunyi (2 skill jika 1 Hunter, 1 skill per orang jika 2 Hunter).</div>
+  <div class="sk-item"><b>🚨 Skill Bahaya</b><div class="mu">Memilih 1 Hider hidup secara acak. Target dapat peringatan 3 detik, lalu HP-nya berbunyi <b>alarm danger</b> keras.</div></div>
+  <div class="sk-item"><b>🎭 Penyusup Chat</b><div class="mu">Menyamar jadi salah satu Hider selama <b>30 detik</b> (cooldown 110 d). Bisa baca chat rahasia Hider dan kirim chat palsu pakai nama target.</div></div>
+  <div class="sk-item"><b>🗳️ Voting Tumbal (1x per ronde)</b><div class="mu">Gencatan senjata 35 detik. Semua Hider hidup wajib vote 1 nama; suara terbanyak langsung <b>berubah jadi Hunter</b>. Cooldown awal 600 d (-30 d tiap task selesai).</div></div>
+  <div class="sk-item"><b>☠️ Soul Bomb Link</b><div class="mu">Memasang bom waktu (<b>100 detik</b>) pada 1 Hider acak (<b>Pemegang Bom</b>) &amp; memberi kode 4 digit ke 1 Hider lain (<b>Defuser</b>, chat terkunci). Pemegang Bom harus minta kode ke Defuser sebelum meledak! Jika salah satu tertangkap, bom otomatis hilang (cooldown 50 d).</div></div>
+ </div>`;
+}
+function renderKnowledgeBody(){
+ if(!G||!G.roles)return "";
+ const hunters=Object.keys(G.roles).filter(k=>G.roles[k]==="hunter");
+ if(!hunters.length)return '<div class="mu">Tidak ada Hunter.</div>';
+ const t=now(),ph=phase();
+ return hunters.map(hk=>{
+  const hp=P[hk]||{},nm=hp.name||"Hunter",ld=loadout(hp);
+  if(!ld.length)return `<div style="padding:4px 0"><b>🔦 ${esc(nm)}</b>: <span class="mu">${ph==="hide"?"Sedang memilih skill…":"Belum ada skill"}</span></div>`;
+  const rows=ld.map(sk=>{
+   const label=(SK.find(x=>x[0]===sk)||[sk,sk])[1];
+   let stHtml='<span class="badge-ready">✅ Siap</span>';
+   if(sk==="d"){
+    const rem=dnReady(hp)-t;
+    if(rem>0)stHtml=`<span class="badge-cd">⏳ CD ${Math.ceil(rem/1000)} d</span>`;
+   }else if(sk==="c"){
+    if(cmAct(hp))stHtml=`<span class="badge-act">🔥 Aktif (${Math.ceil(((hp.cmUntil||0)-t)/1000)} d)</span>`;
+    else{
+     const rem=(hp.cmR===G.round&&hp.cmAt?hp.cmAt+110000:0)-t;
+     if(rem>0)stHtml=`<span class="badge-cd">⏳ CD ${Math.ceil(rem/1000)} d</span>`;
+    }
+   }else if(sk==="v"){
+    if(voteAct()&&V.by===hk)stHtml=`<span class="badge-act">🔥 Aktif (${Math.ceil((V.end-t)/1000)} d)</span>`;
+    else if(hp.vtR===G.round)stHtml='<span class="badge-used">🔒 Sudah Terpakai</span>';
+    else{
+     const rem=vtReady()-t;
+     if(rem>0)stHtml=`<span class="badge-cd">⏳ CD ${Math.ceil(rem/1000)} d</span>`;
+    }
+   }else if(sk==="b"){
+    if(bombAct()&&B.by===hk)stHtml=`<span class="badge-act">🔥 Aktif (${Math.ceil((B.end-t)/1000)} d)</span>`;
+    else{
+     const rem=bmReady(hp)-t;
+     if(rem>0)stHtml=`<span class="badge-cd">⏳ CD ${Math.ceil(rem/1000)} d</span>`;
+    }
+   }
+   return `<div class="row" style="padding:3px 0"><span>${label}</span>${stHtml}</div>`;
+  }).join("");
+  return `<div style="margin-top:6px"><div style="font-weight:700;font-size:13.5px;margin-bottom:2px">🔦 ${esc(nm)}</div>${rows}</div>`;
+ }).join("");
+}
+function knowledgeCard(){
+ if(!hasKnowledge(uid))return "";
+ return `<div class="c kn-box"><h2>🧠 Knowledge · Intel Skill Hunter</h2><div id="knpanel">${renderKnowledgeBody()}</div></div>`;
+}
+function ov(html,ms,bg,vib){
+ clearInterval(ovInt);ovInt=null;
+ const o=$("#ov");o.innerHTML=html;o.style.background=bg||"#b00020";o.hidden=false;
+ if(vib&&navigator.vibrate)navigator.vibrate([400,150,400,150,400]);
+ clearTimeout(ovT);ovT=setTimeout(()=>{o.hidden=true},ms);
+}
+function stopMotion(){if(mCleanup){mCleanup();mCleanup=null}freezeActive=false}
+function watchMotion(ms,onMove,onStatus){
+ stopMotion();
+ let baseG=null,prevG=null,baseOri=null,t0=Date.now(),triggered=false,gotEvent=false;
+ const fire=()=>{
+  if(triggered)return;
+  triggered=true;
+  stopMotion();
+  onMove();
+ };
+ const fnMot=ev=>{
+  gotEvent=true;
+  if(triggered||Date.now()-t0<200)return;
+  const a=ev.acceleration;
+  if(a&&a.x!==null&&a.y!==null&&a.z!==null){
+   if(Math.hypot(a.x,a.y,a.z)>1.15){fire();return}
+  }
+  const g=ev.accelerationIncludingGravity;
+  if(g&&g.x!==null&&g.y!==null&&g.z!==null){
+   if(!baseG)baseG={x:g.x,y:g.y,z:g.z};
+   const dBase=Math.hypot(g.x-baseG.x,g.y-baseG.y,g.z-baseG.z);
+   const dPrev=prevG?Math.hypot(g.x-prevG.x,g.y-prevG.y,g.z-prevG.z):0;
+   if(dBase>1.35||dPrev>1.25){fire();return}
+   prevG={x:g.x,y:g.y,z:g.z};
+  }
+ };
+ const fnOri=ev=>{
+  if(ev.beta===null&&ev.gamma===null)return;
+  gotEvent=true;
+  if(triggered||Date.now()-t0<200)return;
+  if(!baseOri){baseOri={a:ev.alpha||0,b:ev.beta||0,g:ev.gamma||0};return}
+  const da=Math.min(Math.abs((ev.alpha||0)-baseOri.a),360-Math.abs((ev.alpha||0)-baseOri.a));
+  const db=Math.abs((ev.beta||0)-baseOri.b);
+  const dg=Math.abs((ev.gamma||0)-baseOri.g);
+  if(da>14||db>12||dg>12)fire();
+ };
+ window.addEventListener("devicemotion",fnMot);
+ window.addEventListener("deviceorientation",fnOri);
+ const chkTid=setTimeout(()=>{if(!gotEvent&&onStatus)onStatus(false)},1200);
+ const tid=setTimeout(()=>stopMotion(),ms);
+ mCleanup=()=>{
+  window.removeEventListener("devicemotion",fnMot);
+  window.removeEventListener("deviceorientation",fnOri);
+  clearTimeout(chkTid);
+  clearTimeout(tid);
+ };
+}
+function handleEv(e){
+ motTesting=false;
+ const w=ms=>new Promise(r=>setTimeout(r,ms));
+ if(e.k==="revive"){evSeq++;stopMotion();ov("💖<br>Kamu dihidupkan kembali!<br>Lari &amp; ngumpet!",3000,"#1b7f3a",true);return}
+ if(e.k==="guard_block"){evSeq++;stopMotion();ov("🛡️<br>GUARD AKTIF!<br>"+esc(e.skill||"Skill Hunter")+" diblokir!",3000,"#1b7f3a",true);return}
+ if(e.k==="danger"){
+  const seq=++evSeq;stopMotion();
+  (async()=>{ov("⚠️<br>PERINGATAN<br>Alarm bahaya akan bunyi!",3000,"#b00020",true);await w(3000);if(seq!==evSeq)return;ov("🚨<br>DANGER!",3500,"#b00020",false);danger()})();
+  return;
+ }
+ const seq=++evSeq;
+ (async()=>{
+  if(!freezeActive)ov("⚠️<br>PERINGATAN<br>Skill hider dipakai!",3000,"#b00020",true);
+  await w(3000);
+  if(e.k==="freeze"){
+   if(seq!==evSeq&&freezeActive)return;
+   ov("❄️<br>YOU BETTER<br>DON’T MOVE<br>Jangan gerak 5 detik!",5000,"#0b5cad",false);
+   watchMotion(5000,()=>{
+    const endW=Date.now()+10000;
+    if(G&&G.round&&room){
+     update(R("game"),{hSkillUntil:Math.max((G&&G.hSkillUntil)||0,now()+10000),hSkillName:"🚨 Penalti Gerak Hunter (Siul 10 d)"}).catch(()=>{});
+    }
+    ov('🚨<br>KETAHUAN BERGERAK!<br>Suara siul: <span id="ovcd">10</span> d',10000,"#b00020",true);
+    whistle(10);
+    ovInt=setInterval(()=>{
+     const rem=Math.ceil((endW-Date.now())/1000);
+     const el=$("#ovcd");
+     if(rem<=0||!el){clearInterval(ovInt);ovInt=null;return}
+     el.textContent=rem;
+    },250);
+   });
+   freezeActive=true;
+  }else{
+   if(!freezeActive)ov("📢<br>THERE IS SO<br>MUCH VOICE",5000,"#7a3db5",false);
+   whistle(5);
+  }
+ })();
+}
+function voteBoard(){
+ if(!voteAct())return "";
+ const al=Object.keys(G.roles).filter(k=>G.roles[k]==="hider"&&S(k)==="alive"),cnt={};
+ al.forEach(k=>cnt[k]=0);Object.values(V.v||{}).forEach(t=>{if(cnt[t]!==undefined)cnt[t]++});
+ const hd=G.roles[uid]==="hider"&&S(uid)==="alive",mine=V.v&&V.v[uid];
+ return `<div class="c"><h2>🗳️ Voting Tumbal · <span id="vtm"></span> d</h2><div class="mu">${hd?(mine?"Suaramu sudah masuk.":"Pilih 1 nama (1 suara). Suara terbanyak jadi hunter."):"Hunter &amp; yang sudah tidak hidup cuma menonton."} Gencatan senjata: tangkap &amp; bunuh dinonaktifkan.</div>${al.map(k=>`<div class="row"><span>${esc(P[k]?P[k].name:"?")}</span><span><b>${cnt[k]}</b> suara ${hd&&!mine?`<button data-a="vv" data-k="${esc(k)}">Pilih</button>`:mine===k?"✓":""}</span></div>`).join("")}</div>`;
+}
+function bombBoard(){
+ if(!bombAct()||phase()!=="seek")return "";
+ if(B.holder===uid){
+  return `<div id="bombbox" class="c bomb-box"><div style="font-weight:700;color:#dc2626">💣 SOUL BOMB AKTIF! · <span id="bmt"></span> d</div><div class="mu" style="margin:3px 0 6px">Minta 4 digit kode dari <b>Defuser</b> sebelum meledak! Chat tetap aktif.</div><div class="r"><input id="bcode" inputmode="numeric" maxlength="4" placeholder="4 digit kode" style="text-align:center;font-weight:700;letter-spacing:3px"><button data-a="bdefuse" style="flex:0;background:#dc2626">Defuse</button></div>${bombErr?`<div style="color:#dc2626;font-size:13px;font-weight:600;margin-top:4px">${esc(bombErr)}</div>`:""}</div>`;
+ }
+ if(B.defuser===uid){
+  return `<div id="bombbox" class="c bomb-box"><div style="font-weight:700;color:#d97706">🔑 KAMU DEFUSER BOM! · <span id="bmt"></span> d</div><div style="margin:4px 0">Pemegang bom: <b>${esc(P[B.holder]?P[B.holder].name:"?")}</b></div><div style="font-size:26px;font-weight:800;letter-spacing:4px;text-align:center;padding:4px;background:var(--bg);border-radius:8px;border:1px dashed var(--bd)">${esc(B.code)}</div><div class="mu" style="margin-top:4px">🔒 Chatmu terkunci! Tetap bisa baca chat, cari hider lain atau temui pemegang bom untuk kasih kode ini.</div></div>`;
+ }
+ return "";
+}
+function render(){
+ applyTheme();
+ renderStatusBar();
+ syncBombVib();
+ syncBombIndicators();
+ if(!room){
+  $("#m").innerHTML=`<div class="c"><h2>Kode ruangan</h2><div class="mu">Semua pemain harus pakai kode yang sama.</div><input id="rm" maxlength="20" placeholder="contoh: puncak9"><button data-a="room" style="margin-top:8px">Masuk</button></div>`;return;
+ }
+ const sv={};document.querySelectorAll("#m input").forEach(i=>{if(i.id)sv[i.id]=i.value});
+ const fa=document.activeElement,fid=fa&&fa.tagName==="INPUT"&&fa.id&&fa.closest("#m")?fa.id:null;
+ const ph=phase(),m=me(),role=G&&G.roles&&G.roles[uid];let h="";
+ if(!m){
+  h=`<div class="c"><h2>Siapa namamu?</h2><input id="nm" maxlength="16" placeholder="Nama panggilan"><button data-a="join" style="margin-top:8px">Gabung</button></div>`;
+ }else{
+  const pn=Object.keys(P).length;
+  if(ph==="lobby"||ph==="over"){
+   const ok=ctx&&ctx.state==="running";
+   h+=`<div class="c"><button class="s" data-a="test">🚨 Tes danger</button><button class="s" data-a="test2">📢 Tes siul</button><button class="s" data-a="vib">📳 Tes getar</button><button class="s" data-a="mot" ${motTesting?"disabled":""}>${motTesting?"⏳ Goyangkan HP…":"📱 Tes motion"}</button><div class="mu">${ok?"Suara aktif.":"Suara belum aktif: tap tes suara dulu."} ${motionOk?"Sensor gerak siap.":"Tap tes untuk izin sensor gerak."} Naikkan volume media ke maksimal.</div>${vibMsg?`<div class="mu" style="margin-top:4px;font-weight:600">${esc(vibMsg)}</div>`:""}${motMsg?`<div class="mu" style="margin-top:4px;font-weight:600">${esc(motMsg)}</div>`:""}<div style="margin-top:6px"><button class="s" data-a="guide">${showGuide?"📖 Tutup Buku Panduan":"📖 Buku Panduan & Alur"}</button></div></div>`;
+   h+=skillGuide();
+   if(ph==="over"){
+    const r=Object.entries(G.roles).map(([k,v])=>[P[k]?P[k].name:"?",v,pts(k)]).sort((x,y)=>y[2]-x[2]);
+    h+=`<div class="c"><h2>Ronde ${G.round} selesai</h2>${r.map(x=>`<div class="row"><span>${esc(x[0])} · ${x[1]}</span><b>+${x[2]}</b></div>`).join("")}</div>`;
+    h+=taskGallery();
+   }
+   h+=`<div class="c"><h2>Papan skor</h2>${board()}</div><div class="c mu">${pn} pemain di ruangan "${esc(room)}". Pastikan semua sudah gabung.</div>`;
+   if(!H)h+=`<div class="c"><button data-a="host">Jadi host</button><div class="mu">Hanya satu orang yang perlu jadi host.</div></div>`;
+   else if(host())h+=`<div class="c"><h2>Atur ronde</h2><div class="r"><label class="mu">Hunter (1-2)<input id="nh" type="number" min="1" max="2" value="2"></label><label class="mu">Sembunyi (mnt)<input id="hm" type="number" min="1" value="3"></label><label class="mu">Cari (mnt)<input id="sm" type="number" min="1" value="15"></label></div><button data-a="start" style="margin-top:8px" ${pn<3?"disabled":""}>Mulai ronde</button><button class="s" data-a="reset">Reset semua</button></div>`;
+   else h+=`<div class="c mu">Menunggu host memulai ronde…</div>`;
+  }else if(ph==="prep"){
+   if(motTesting){motTesting=false;stopMotion()}
+   const rem=Math.max(0,(G.prepEnds||0)-now());
+   const sec=Math.max(1,Math.min(5,Math.ceil(rem/1000)));
+   const pct=Math.max(0,Math.min(100,(rem/5000)*100)).toFixed(1);
+   const sndOk=ctx&&ctx.state==="running";
+   h+=`<div class="prep-card">
+    <div class="prep-crest">⚔️ 🏰 ⚔️</div>
+    <div class="prep-title">Gerbang Villa Segera Dibuka…</div>
+    <div id="prepnum" class="prep-num pop">${sec}</div>
+    <div class="prep-bar-wrap"><div id="prepbar" class="prep-bar" style="width:${pct}%"></div></div>
+    <div class="prep-sub">Bersiap! Permainan ronde ${G.round} segera dimulai…</div>
+    <div class="prep-note">📳 HP bergetar tiap detik · 🎺 Suara medieval epic berbunyi saat gerbang terbuka</div>
+    ${!sndOk?`<div style="margin-top:12px"><button data-a="unlocksnd" style="background:#f59e0b;color:#1c1917;font-weight:800">🔊 Tap Aktifkan Suara Epic</button></div>`:""}
+   </div>`;
+   if(host())h+=`<button class="s" data-a="end">Akhiri ronde</button>`;
+  }else{
+   if(motTesting){motTesting=false;stopMotion()}
+   h+=`<div class="big" id="tm"></div>`+voteBoard()+bombBoard();
+   if(!role)h+=`<div class="c mu">Kamu menonton ronde ini (gabung setelah mulai).</div>`;
+   else{
+    const s=S(uid),isH=hunterNow(uid),sp=spRole(uid);
+    const roleLabel=isH?"🔦 HUNTER"+(role==="hunter"?"":" (tangkapan)"):(sp==="medic"?"⛑️ MEDIC HIDER":sp==="nerd"?"🤓 NERD HIDER":"🫥 HIDER");
+    h+=`<div class="role">${roleLabel}</div>`;
+    if(isH){
+     if(ph==="hide"){
+      h+=`<div class="c">Tutup mata dan tunggu. Jangan ngintip! Pencarian dimulai saat timer habis.</div>`;
+      if(role==="hunter"){
+       const q=qt(),cur=loadout(m);
+       h+=`<div class="c"><h2>Pilih ${q} skill (${cur.length}/${q})</h2>${SK.map(x=>{
+        const mine=cur.includes(x[0]),lockedOther=q===1&&takenByOther(x[0]);
+        return `<button class="${mine?"":"s"}" data-a="ld" data-s="${x[0]}" ${lockedOther?"disabled":""}>${x[1]}${mine?" ✓":lockedOther?" 🔒":""}</button>`;
+       }).join("")}<div class="mu">${q>1?"Tap lagi untuk batalkan pilihan. ":"2 Hunter tidak bisa memilih skill yang sama. "}Kalau belum penuh saat timer habis, sisanya diacak.</div></div>`;
+      }
+     }
+     else{
+      if(role==="hunter"){
+       const cur=loadout(m);
+       if(cur.includes("d"))h+=`<div class="c"><h2>Skill</h2><button id="wb" data-a="danger">🚨 Skill Bahaya</button><div class="mu">Satu hider acak kena alarm. Dia diperingatkan 3 detik dulu.</div></div>`;
+       if(cur.includes("c")){
+        if(cmAct(m))h+=`<div class="c"><h2>🎭 Penyusup Chat aktif</h2>Menyamar sebagai <b>${esc(P[m.cmT]?P[m.cmT].name:"?")}</b> · <span id="cmt"></span> d<div class="mu">Chat hider terbuka di bawah. Pesanmu keluar pakai nama dia.</div></div>`;
+        else if(pk)h+=`<div class="c"><h2>Menyamar sebagai siapa?</h2>${Object.keys(G.roles).filter(k=>G.roles[k]==="hider"&&S(k)==="alive").map(k=>`<button class="s" data-a="cmt" data-k="${esc(k)}">${esc(P[k]?P[k].name:"?")}</button>`).join("")}<button data-a="cmx">Batal</button></div>`;
+        else h+=`<div class="c"><h2>Skill</h2><button id="cb" data-a="cm">🎭 Penyusup Chat</button><div class="mu">Aktif 30 detik: baca &amp; kirim chat hider pakai nama target. Cooldown 110 d.</div></div>`;
+       }
+       if(cur.includes("v"))h+=m.vtR===G.round?`<div class="c"><h2>Skill</h2>🗳️ Voting Tumbal sudah dipakai ronde ini.</div>`:`<div class="c"><h2>Skill</h2><button id="vb" data-a="vote">🗳️ Voting Tumbal</button><div class="mu">Sekali pakai. Cooldown awal 600 d, tiap task hider selesai: -30 d.</div></div>`;
+       if(cur.includes("b")){
+        if(bombAct())h+=`<div class="c"><h2>Skill</h2>☠️ Soul Bomb Link aktif · <span id="bmt"></span> d<div class="mu">Menunggu hasil (meledak: cooldown 15 d · batal/tertangkap: 50 d · di-defuse: 70 d).</div></div>`;
+        else h+=`<div class="c"><h2>Skill</h2><button id="bb" data-a="bomb">☠️ Soul Bomb Link</button><div class="mu">Acak 2 hider (Pemegang Bom 100 d &amp; Defuser). Meledak: CD 15 d · Tertangkap: CD 50 d · Di-defuse: CD 70 d.</div></div>`;
+       }
+      }
+      else h+=`<div class="c mu">Kamu cuma bisa membunuh hider yang kamu tangkap.</div>`;
+      const pd=Object.keys(P).filter(k=>P[k].sr===G.round&&P[k].st==="caught"&&P[k].by===uid);
+      const mc=maxConv(),remConv=Math.max(0,mc-(G.conv||0));
+      if(pd.length)h+=`<div class="c"><h2>Tangkapanmu</h2>${voteAct()?'<div class="mu">🕊️ Gencatan senjata selama voting.</div>':""}${pd.map(k=>`<div class="row"><span>${esc(P[k].name)}</span><span><button data-a="kill" data-k="${esc(k)}" ${voteAct()?"disabled":""}>☠️ Bunuh</button>${role==="hunter"&&remConv>0?`<button class="s" data-a="conv" data-k="${esc(k)}" ${voteAct()?"disabled":""}>🔦 Jadikan hunter (${remConv})</button>`:""}</span></div>`).join("")}</div>`;
+     }
+    }else if(s==="caught"){
+     h+=`<div class="c" style="border-color:#dc2626"><b>🟡 Kamu tertangkap!</b><div class="mu" style="margin-top:4px">Menunggu Hunter memutuskan nasibmu. Chat dikunci, kamu tetap bisa membaca chat di bawah.</div></div>`;
+    }else if(s==="dead"){
+     h+=`<div class="c" style="border-color:#dc2626"><b>💀 Kamu sudah mati!</b><div class="mu" style="margin-top:4px">Mode penonton aktif. Chat dikunci (kamu masih bisa membaca chat). Medic Hider bisa menghidupkanmu kembali dengan skill Revive.</div></div>`;
+    }else{
+     const i=done(m),iv=inv(m);
+     if(ph==="hide"){
+      h+=`<div class="c"><h2>🙈 Fokus Bersembunyi!</h2><div class="mu">Daftar misi <b>Task (4 misi)</b> disembunyikan selama <b>Fase Sembunyi</b> agar semua pemain fokus mencari tempat persembunyian terbaik terlebih dahulu. Misi akan terbuka otomatis saat <b>Fase Cari</b> dimulai!</div></div>`;
+     }else if(i<4){
+      const tkRem=tkReady(m)-now();
+      if(tkRem>0){
+       const tkSec=Math.ceil(tkRem/1000);
+       h+=`<div class="c"><h2>Task ${i+1}/4</h2><div style="font-size:17px;font-weight:700;color:#d97706;padding:11px 10px;background:var(--bg);border-radius:10px;border:1.5px dashed #d97706;text-align:center;margin:6px 0">⏳ Misi berikutnya dalam <span id="tkcd">${tkSec}</span> detik…</div><button id="tb" data-a="task" disabled>📸 Foto &amp; Selesai (${tkSec} d)</button><div class="mu">Tunggu cooldown selesai untuk melihat deskripsi misi berikutnya.</div></div>`;
+      }else{
+       h+=`<div class="c"><h2>Task ${i+1}/4</h2>${esc((G.tasks&&G.tasks[uid]||[])[i]||"-")}<br><button id="tb" data-a="task" ${tkBusy?"disabled":""}>${tkBusy?"⏳ Mengunggah foto…":"📸 Foto & Selesai"}</button><div class="mu">Wajib ambil foto bukti untuk menyelesaikan task. ${sp==="medic"?"Tiap task selesai mendapat 1 🛡️ Guard (dan 💖 Revive di task ke-4).":sp==="nerd"?"Selesaikan semua task untuk poin maksimal!":"Tiap task selesai bisa dapat skill."}</div></div>`;
+      }
+     }else{
+      h+=`<div class="c">Semua task selesai ✓</div>`;
+     }
+     if(sp==="medic"){
+      h+=`<div class="c"><h2>⛑️ Kemampuan Medic Hider</h2><div class="mu">Tiap selesai 1 task dapat <b>🛡️ Guard</b> (sekali pakai, kebal 1 skill Hunter, tidak bisa ditumpuk). Selesai 4/4 task mendapat <b>💖 Revive</b>.</div></div>`;
+     }else if(sp==="nerd"){
+      if(ph==="hide"){
+       h+=`<div class="c"><h2>🤓 Kode Rahasia Nerd Hider</h2><div style="font-size:16px;font-weight:800;letter-spacing:1.2px;text-align:center;padding:12px 8px;background:var(--bg);border-radius:10px;border:1.5px dashed #d97706;margin:4px 0;color:#d97706">🔒 Kode rahasia terkunci selama Fase Sembunyi</div><div class="mu">Fokus mencari tempat persembunyian terlebih dahulu! Kode rahasia 3 huruf &amp; skill <b>⏳ Lockdown</b> akan terbuka otomatis begitu <b>Fase Cari</b> dimulai.</div></div>`;
+      }else{
+       const rCnt=redeemCount(),curCd=Math.round(ldCdMs()/1000),ncd=nerdCodeCdMs(),cdOn=ncd>0;
+       h+=`<div class="c"><h2>🤓 Kode Rahasia Nerd Hider</h2><div style="font-size:${cdOn?"18px":"28px"};font-weight:800;letter-spacing:${cdOn?"2px":"6px"};text-align:center;padding:${cdOn?"11px 6px":"6px"};background:var(--bg);border-radius:10px;border:1.5px dashed ${cdOn?"#d97706":"var(--ac)"};margin:4px 0;color:${cdOn?"#d97706":"inherit"}">${cdOn?"🔒 MENUNGGU COOLDOWN":esc(G.nerdCode||"---")}</div><div id="ncd_nerd" style="font-size:13.5px;font-weight:700;text-align:center;margin:4px 0;color:${cdOn?"#d97706":"#16a34a"}">${cdOn?`⏳ Kode baru muncul dalam: ${fmt(ncd)}`:"✅ Kode siap di-redeem Hider lain"}</div><div class="mu">Bagikan kode ini secara langsung (lisan/tatap muka) ke Hider lain — <b>dilarang mengirim kode ini di chat!</b> Setiap kali di-redeem, kode masuk cooldown <b>2 menit</b> dan kode baru akan muncul setelah cooldown selesai. Di-redeem: <b>${rCnt} Hider</b> (CD Lockdown saat ini: <b>${curCd} d</b>).</div><div style="margin-top:8px"><button id="lkb" data-a="lockdown">⏳ Lockdown (+15 d CD Hunter)</button><div class="mu">Menambah +15 detik ke semua skill Hunter yang sedang cooldown saat itu.</div></div></div>`;
+      }
+     }else if(!hasKnowledge(uid)){
+      if(ph==="hide"){
+       h+=`<div class="c"><h2>🤓 Redeem Kode Nerd Hider</h2><div style="font-size:14.5px;font-weight:700;color:#d97706;padding:10px 8px;background:var(--bg);border-radius:10px;border:1.5px dashed #d97706;text-align:center;margin:4px 0">🔒 Terkunci selama Fase Sembunyi</div><div class="mu">Fokus bersembunyi dulu! Form redeem kode Nerd Hider akan terbuka otomatis saat <b>Fase Cari</b> dimulai.</div></div>`;
+      }else{
+       const ncd=nerdCodeCdMs(),cdOn=ncd>0;
+       h+=`<div class="c"><h2>🤓 Redeem Kode Nerd Hider</h2><div class="mu" style="margin-bottom:6px">Masukkan kode 3 huruf dari Nerd Hider untuk membuka panel <b>🧠 Knowledge</b></div><div id="ncd_box" style="color:#d97706;font-size:13.5px;font-weight:700;margin-bottom:6px"${cdOn?"":" hidden"}>${cdOn?`⏳ Kode sedang cooldown (${fmt(ncd)})`:""}</div><div class="r"><input id="ncode" maxlength="3" placeholder="3 HURUF" style="text-transform:uppercase;text-align:center;font-weight:700;letter-spacing:4px" ${cdOn?"disabled":""}><button id="nbtn" data-a="nredeem" style="flex:0" ${cdOn?"disabled":""}>${cdOn?`⏳ ${fmt(ncd)}`:"Redeem"}</button></div>${nerdErr&&!cdOn?`<div style="color:#dc2626;font-size:13px;font-weight:600;margin-top:4px">${esc(nerdErr)}</div>`:""}</div>`;
+      }
+     }
+     h+=knowledgeCard();
+     if(pkGuard&&iv.g>0){
+      const alHiders=Object.keys(G.roles).filter(k=>G.roles[k]==="hider"&&S(k)==="alive");
+      h+=`<div class="c"><h2>🛡️ Pasang Guard ke siapa?</h2><div class="mu" style="margin-bottom:6px">Pilih Hider hidup (bisa diri sendiri). Target yang sudah ber-Guard tidak bisa ditumpuk.</div>${alHiders.map(k=>{
+       const gd=hasGuard(k),nm=(P[k]?P[k].name:"?")+(k===uid?" (kamu)":"");
+       return `<button class="s" data-a="guard_t" data-k="${esc(k)}" ${gd?"disabled":""}>🛡️ ${esc(nm)}${gd?" (Sudah Guard)":""}</button>`;
+      }).join("")}<button data-a="guard_x">Batal</button></div>`;
+     }else{
+      const sk=[["g","🛡️ Guard"],["f","❄️ You better don’t move"],["v","📢 There is so much voice"],["r","💖 Revive"]].filter(x=>iv[x[0]]>0);
+      if(sk.length){
+       const hsRem=hSkillRem(),hsSec=Math.ceil(hsRem/1000);
+       h+=`<div class="c"><h2>Skill kamu (sekali pakai)</h2><div id="hsk_wait" style="color:#d97706;font-size:13.5px;font-weight:700;margin-bottom:6px"${hsRem>0?"":" hidden"}>${hsRem>0?`⏳ Skill Hunter sedang aktif (${hsSec} d) — tunggu clear`:""}</div>${sk.map(x=>{
+        const isAtk=x[0]==="f"||x[0]==="v";
+        const dis=isAtk&&hsRem>0;
+        const lbl=dis?`⏳ ${x[1]} (${hsSec} d)`:`${x[1]} ×${iv[x[0]]}`;
+        return `<button data-a="skill" data-s="${x[0]}" ${dis?"disabled":""}>${lbl}</button>`;
+       }).join("")}</div>`;
+      }
+     }
+     if(ph==="seek")h+=`<div class="c"><h2>Disentuh hunter? Tertangkap oleh:</h2>${voteAct()?'<div class="mu">🕊️ Gencatan senjata selama voting.</div>':""}${Object.keys(G.roles).filter(hunterNow).map(k=>`<button class="s" data-a="caught" data-k="${esc(k)}" ${voteAct()?"disabled":""}>${esc(P[k]?P[k].name:"?")}</button>`).join("")}</div>`;
+    }
+   }
+   h+=roster();
+   if(host())h+=`<button class="s" data-a="end">Akhiri ronde</button>`;
+  }
+ }
+ $("#m").innerHTML=h;
+ for(const k in sv){const n=document.getElementById(k);if(n)n.value=sv[k]}
+ if(fid){const n=document.getElementById(fid);if(n)n.focus()}
+ chatR();
+ tick();
+}
+function triggerRoundStartCue(){
+ if(!G||!G.round||!G.prepEnds||playedStartRound===G.round)return;
+ const elapsed=now()-G.prepEnds;
+ if(elapsed<0||elapsed>7000)return;
+ playedStartRound=G.round;
+ if(navigator.vibrate)navigator.vibrate([300,100,500]);
+ medievalStartSound();
+ ov("🏰<br>GERBANG TERBUKA!<br>PERMAINAN DIMULAI!",2200,"#7c2d12",false);
+}
+function prepLoop(){
+ const ph=phase();
+ if(ph!==lastPh){
+  const prevPh=lastPh;
+  lastPh=ph;
+  if(prevPh==="prep"&&ph==="hide")triggerRoundStartCue();
+  render();
+  return;
+ }
+ if(ph==="prep"&&G&&G.prepEnds){
+  const rem=Math.max(0,G.prepEnds-now());
+  const sec=Math.max(1,Math.min(5,Math.ceil(rem/1000)));
+  const pKey=G.round+":"+sec;
+  if(pKey!==lastPrepKey){
+   lastPrepKey=pKey;
+   if(navigator.vibrate)navigator.vibrate(180);
+   const numEl=$("#prepnum");
+   if(numEl){
+    numEl.textContent=sec;
+    numEl.classList.remove("pop");
+    void numEl.offsetWidth;
+    numEl.classList.add("pop");
+   }
+  }
+  const barEl=$("#prepbar");
+  if(barEl)barEl.style.width=Math.max(0,Math.min(100,(rem/5000)*100)).toFixed(1)+"%";
+ }else if(ph==="hide"&&G&&G.prepEnds&&playedStartRound!==G.round){
+  triggerRoundStartCue();
+ }
+}
+function tick(){
+ const ph=phase(),t=$("#tm"),wb=$("#wb"),tb=$("#tb"),tkcd=$("#tkcd"),cb=$("#cb"),ct=$("#cmt"),vb=$("#vb"),vt=$("#vtm"),bb=$("#bb"),bt=$("#bmt"),lkb=$("#lkb"),knp=$("#knpanel"),m=me();
+ if(ph==="prep"){prepLoop();return}
+ if(wb&&m&&G){const l=dnReady(m)-now();wb.disabled=l>0||ph!=="seek";wb.textContent=l>0?"🚨 Skill Bahaya ("+Math.ceil(l/1000)+" d)":"🚨 Skill Bahaya"}
+ if(cb&&m&&G){const l=(m.cmR===G.round&&m.cmAt?m.cmAt+110000:0)-now();cb.disabled=l>0||ph!=="seek";cb.textContent=l>0?"🎭 Penyusup Chat ("+Math.ceil(l/1000)+" d)":"🎭 Penyusup Chat"}
+ if(vb&&m&&G){
+  const alCnt=Object.keys(G.roles).filter(k=>G.roles[k]==="hider"&&S(k)==="alive").length;
+  const l=vtReady()-now();
+  vb.disabled=l>0||ph!=="seek"||voteAct()||alCnt<2;
+  vb.textContent=l>0?"🗳️ Voting Tumbal ("+Math.ceil(l/1000)+" d)":alCnt<2?"🗳️ Voting Tumbal (min. 2 hider)":"🗳️ Voting Tumbal";
+ }
+ if(bb&&m&&G){
+  const alCnt=Object.keys(G.roles).filter(k=>G.roles[k]==="hider"&&S(k)==="alive").length;
+  const l=bmReady(m)-now();
+  bb.disabled=l>0||ph!=="seek"||bombAct()||alCnt<2;
+  bb.textContent=l>0?"☠️ Soul Bomb Link ("+Math.ceil(l/1000)+" d)":alCnt<2?"☠️ Soul Bomb Link (min. 2 hider)":"☠️ Soul Bomb Link";
+ }
+ if(lkb&&m&&G){
+  const l=lkReady(m)-now();
+  const hasCd=getCoolingHunterSkills().length>0;
+  lkb.disabled=l>0||ph!=="seek"||!hasCd||S(uid)!=="alive";
+  lkb.textContent=l>0?"⏳ Lockdown ("+Math.ceil(l/1000)+" d)":!hasCd?"⏳ Lockdown (Tidak ada skill Hunter CD)":"⏳ Lockdown (+15 d CD Hunter)";
+ }
+ const ncdNerd=$("#ncd_nerd"),ncdBox=$("#ncd_box"),ncodeInp=$("#ncode"),nbtn=$("#nbtn");
+ if(G&&(ncdNerd||ncdBox||ncodeInp||nbtn)){
+  const ncd=nerdCodeCdMs(),cdOn=ncd>0;
+  if(ncdNerd){
+   ncdNerd.style.color=cdOn?"#d97706":"#16a34a";
+   ncdNerd.textContent=cdOn?"⏳ Kode baru muncul dalam: "+fmt(ncd):"✅ Kode siap di-redeem Hider lain";
+  }
+  if(ncdBox){
+   ncdBox.hidden=!cdOn;
+   if(cdOn)ncdBox.textContent="⏳ Kode sedang cooldown ("+fmt(ncd)+")";
+  }
+  if(ncodeInp)ncodeInp.disabled=cdOn;
+  if(nbtn){
+   nbtn.disabled=cdOn;
+   nbtn.textContent=cdOn?"⏳ "+fmt(ncd):"Redeem";
+  }
+ }
+ const hskWait=$("#hsk_wait");
+ const hsRem=hSkillRem(),hsSec=Math.ceil(hsRem/1000);
+ if(hskWait){
+  hskWait.hidden=hsRem<=0;
+  if(hsRem>0)hskWait.textContent="⏳ Skill Hunter sedang aktif ("+hsSec+" d) — tunggu clear";
+ }
+ document.querySelectorAll('[data-a="skill"]').forEach(btn=>{
+  const s=btn.dataset.s;
+  if(s==="f"||s==="v"){
+   const cnt=(m&&inv(m)[s])||0;
+   const baseLbl=s==="f"?"❄️ You better don’t move":"📢 There is so much voice";
+   btn.disabled=hsRem>0||ph!=="seek"||S(uid)!=="alive";
+   btn.textContent=hsRem>0?("⏳ "+baseLbl+" ("+hsSec+" d)"):(baseLbl+" ×"+cnt);
+  }
+ });
+ if(knp&&G)knp.innerHTML=renderKnowledgeBody();
+ if(bt&&B)bt.textContent=Math.max(0,Math.ceil((B.end-now())/1000));
+ if(vt&&V)vt.textContent=Math.max(0,Math.ceil((V.end-now())/1000));
+ if(ct&&m)ct.textContent=Math.max(0,Math.ceil(((m.cmUntil||0)-now())/1000));
+ const act=!!G&&ph==="seek"&&cmAct(m),va=voteAct(),ba=bombAct(),ncdAct=nerdCodeCdMs()>0;
+ const tkCd=!!G&&ph==="seek"&&!!G.roles&&G.roles[uid]==="hider"&&S(uid)==="alive"&&!!m&&done(m)<4&&(tkReady(m)-now()>0);
+ if(act!==lastAct||va!==lastVA||ba!==lastBA||ncdAct!==lastNerdCd||tkCd!==lastTkCd){
+  if(!ncdAct&&lastNerdCd&&nerdErr&&nerdErr.startsWith("⏳"))nerdErr="";
+  lastAct=act;lastVA=va;lastBA=ba;lastNerdCd=ncdAct;lastTkCd=tkCd;
+  render();return;
+ }
+ fillLd();resVote();resBomb();chatR();syncBombVib();syncBombIndicators();renderStatusBar();
+ if(m&&G&&!tkBusy){
+  const l=tkReady(m)-now();
+  if(tkcd)tkcd.textContent=Math.max(0,Math.ceil(l/1000));
+  if(tb){tb.disabled=l>0||ph!=="seek";tb.textContent=l>0?"📸 Foto & Selesai ("+Math.ceil(l/1000)+" d)":"📸 Foto & Selesai"}
+ }
+ if(t&&G)t.textContent=fmt((ph==="hide"?G.hideEnds:G.endsAt)-now());
+ if(ph==="over"&&G&&G.roles&&G.roles[uid]&&m&&m.scoredRound!==G.round&&scoring!==G.round){
+  scoring=G.round;const p=pts(uid);
+  update(R("players/"+uid),{total:(m.total||0)+p,scoredRound:G.round}).catch(()=>{scoring=0});
+ }
+}
+function cmode(){
+ const m=me();
+ if(!room||!m)return "";
+ const ph=phase();
+ if(ph==="lobby"||ph==="over")return "l";
+ if(ph==="prep")return "";
+ if(!G||!G.roles)return "";
+ if(G.roles[uid]==="hunter")return ph==="seek"&&cmAct(m)?"c":"";
+ if(G.roles[uid]==="hider"&&S(uid)!=="conv")return "h";
+ return "";
+}
+const locked=()=>!!G&&Object.values(P).some(y=>y.cmR===G.round&&y.cmT===uid&&y.cmN===1&&now()<(y.cmUntil||0));
+const canSend=()=>{const md=cmode();return !!md&&!(md==="h"&&(locked()||isDefuser()||isDeadHider(uid)))};
+const okImg=s=>typeof s==="string"&&s.length<150000&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(s);
+function tagRegex(myName){
+ const parts=["all"];
+ const nm=(myName||"").trim();
+ if(nm){
+  parts.push(escRe(nm));
+  const fw=nm.split(/\s+/)[0];
+  if(fw&&fw.length>=2&&fw.toLowerCase()!==nm.toLowerCase())parts.push(escRe(fw));
+ }
+ const b="[^A-Za-z0-9_@-]";
+ return new RegExp("(^|"+b+")(@(?:"+parts.join("|")+"))(?=$|"+b+")","gi");
+}
+function renderChatMsg(c,myName){
+ const txt=c.text||"";
+ const re=tagRegex(myName);
+ const hit=txt?re.test(txt):false;
+ re.lastIndex=0;
+ let htmlTxt="";
+ if(txt){
+  if(hit){
+   let last=0,m;
+   while((m=re.exec(txt))!==null){
+    htmlTxt+=esc(txt.slice(last,m.index))+esc(m[1])+`<mark class="tag-m">${esc(m[2])}</mark>`;
+    last=m.index+m[0].length;
+   }
+   htmlTxt+=esc(txt.slice(last));
+  }else htmlTxt=esc(txt);
+ }
+ return `<div class="cmsg${hit?" tag-hit":""}"><b>${esc(c.name)}:</b> ${htmlTxt}${okImg(c.img)?`<img class="ph" src="${c.img}" alt="foto">`:""}</div>`;
+}
+function hideAtPopup(){
+ const p=$("#atp");
+ if(p){p.hidden=true;p.innerHTML=""}
+}
+function updateAtPopup(){
+ const ci=$("#ci"),atp=$("#atp");
+ if(!ci||!atp||!canSend()){hideAtPopup();return}
+ const val=ci.value,pos=ci.selectionStart!=null?ci.selectionStart:val.length;
+ const before=val.slice(0,pos);
+ const m=before.match(/(^|[^A-Za-z0-9_@-])@([^\s@]*)$/);
+ if(!m){hideAtPopup();return}
+ const q=m[2].toLowerCase();
+ const seen=new Set(["all"]);
+ const cands=[{tag:"all",label:"@all",isAll:true}];
+ Object.entries(P).sort((a,b)=>String(a[1].name||"").localeCompare(String(b[1].name||""))).forEach(([k,p])=>{
+  const nm=(p&&p.name?p.name:"").trim();
+  if(!nm)return;
+  const low=nm.toLowerCase();
+  if(seen.has(low))return;
+  seen.add(low);
+  cands.push({tag:nm,label:"@"+nm+(k===uid?" (kamu)":""),isAll:false});
+ });
+ const filtered=cands.filter(x=>x.tag.toLowerCase().startsWith(q));
+ if(!filtered.length){hideAtPopup();return}
+ atp.innerHTML=filtered.map(x=>`<button type="button" class="at-btn${x.isAll?" all":""}" data-tag="${esc(x.tag)}">${esc(x.label)}</button>`).join("");
+ atp.hidden=false;
+}
+function applyAtTag(tag){
+ const ci=$("#ci");
+ if(!ci)return;
+ const val=ci.value,pos=ci.selectionStart!=null?ci.selectionStart:val.length;
+ const before=val.slice(0,pos),after=val.slice(pos);
+ const m=before.match(/(^|[^A-Za-z0-9_@-])@([^\s@]*)$/);
+ if(!m){hideAtPopup();return}
+ const startIdx=m.index+m[1].length;
+ const ins="@"+tag+" ";
+ ci.value=before.slice(0,startIdx)+ins+after;
+ const newPos=startIdx+ins.length;
+ hideAtPopup();
+ ci.focus();
+ ci.setSelectionRange(newPos,newPos);
+}
+function chatR(){
+ const md=cmode(),cw=$("#cw"),m=me();
+ cw.hidden=!md;
+ if(!md){ck="";hideAtPopup();return}
+ const df=md==="h"&&isDefuser();
+ const deadLk=md==="h"&&isDeadHider(uid);
+ const lk=md==="h"&&(locked()||df||deadLk);
+ const L=md==="l"?C:HC.filter(c=>G&&c.r===G.round);
+ const key=md+"|"+(G?G.round:0)+"|"+L.length+"|"+(L[0]?L[0].at:0)+"|"+lk+"|"+df+"|"+deadLk+"|"+chatWarn+"|"+(m?m.name:"")+"|"+(md==="c"?m.cmT:"");
+ if(key===ck)return;
+ ck=key;
+ $("#ct").textContent=md==="l"?"Chat lobby":md==="c"?"🎭 Chat hider (menyamar sebagai "+(P[m.cmT]?P[m.cmT].name:"?")+")":"🤫 Chat hider";
+ $("#cr").hidden=lk;
+ if(lk)hideAtPopup();
+ const cnEl=$("#cn");
+ if(deadLk){
+  cnEl.style.color="#f87171";
+  cnEl.textContent=S(uid)==="caught"?"🔒 Kamu tertangkap! Chat dikunci (tetap bisa baca chat).":"💀 Kamu sudah mati! Chat dikunci (tetap bisa baca chat).";
+ }else if(df){
+  cnEl.style.color="";
+  cnEl.textContent="🔒 Kamu Defuser Bom! Chat terkunci sampai bom di-defuse (tetap bisa baca chat).";
+ }else if(lk){
+  cnEl.style.color="";
+  cnEl.textContent="🔒 Chat terkunci sementara.";
+ }else if(chatWarn){
+  cnEl.style.color="#dc2626";
+  cnEl.textContent=chatWarn;
+ }else{
+  cnEl.style.color="";
+  cnEl.textContent="";
+ }
+ $("#cl").innerHTML=L.map(c=>renderChatMsg(c,m?m.name:"")).join("")||'<div class="mu">Belum ada pesan.</div>';
+}
+async function sendC(t,img){
+ const m=me(),md=cmode();
+ if(!m||!canSend())return false;
+ if(t&&G&&spRole(uid)==="nerd"&&(phase()==="hide"||phase()==="seek")&&G.nerdCode){
+  const code=String(G.nerdCode).trim();
+  const spacedRe=new RegExp(code.split("").map(escRe).join("[\\s.\\-_*]*"),"i");
+  if(t.toLowerCase().includes(code.toLowerCase())||spacedRe.test(t)){
+   chatWarn="🚫 Dilarang mengirim kode rahasia 3 huruf ("+code+") di chat!";
+   ck="";chatR();
+   ov("🚫<br>KODE RAHASIA DIBLOKIR!<br>Tidak boleh dikirim di chat!",2400,"#b00020",true);
+   return false;
+  }
+ }
+ if(chatWarn){chatWarn="";ck=""}
+ const d={name:md==="c"?(P[m.cmT]?P[m.cmT].name:"?"):m.name,at:now()};
+ if(t)d.text=t;
+ if(img)d.img=img;
+ if(md==="l")await push(R("chat"),d);
+ else{d.r=G.round;await push(R("hchat"),d)}
+ return true;
+}
+function fillLd(){
+ const m=me();
+ if(!G||!m||!G.roles||G.roles[uid]!=="hunter"||phase()!=="seek")return;
+ const q=qt(),cur=loadout(m);
+ if(q===1&&cur.length===1&&takenByOther(cur[0])){
+  const oh=Object.keys(G.roles).find(k=>k!==uid&&G.roles[k]==="hunter");
+  if(oh&&uid>oh){
+   const k=G.round+":swap:"+cur[0];
+   if(ldW===k)return;ldW=k;
+   const avail=sh(["d","c","v","b"].filter(x=>!takenByOther(x)&&x!==cur[0]));
+   const o={};if(avail[0])o[avail[0]]=1;
+   update(R("players/"+uid),{ldR:G.round,ld:o}).catch(()=>{ldW=""});
+   return;
+  }
+ }
+ if(cur.length>=q)return;
+ const k=G.round+":"+cur.join();
+ if(ldW===k)return;ldW=k;
+ const o={};
+ cur.concat(sh(["d","c","v","b"].filter(x=>!cur.includes(x)&&!(q===1&&takenByOther(x)))).slice(0,q-cur.length)).forEach(x=>o[x]=1);
+ update(R("players/"+uid),{ldR:G.round,ld:o}).catch(()=>{ldW=""});
+}
+function resVote(){
+ if(!V||!G||V.r!==G.round||V.res||!G.roles[uid])return;
+ if(V.by!==uid&&S(uid)!=="alive")return;
+ if(now()<V.end+(V.by===uid?0:3000+Math.random()*2000))return;
+ const al=Object.keys(G.roles).filter(k=>G.roles[k]==="hider"&&S(k)==="alive").sort();
+ if(!al.length)return;
+ const cnt={};al.forEach(k=>cnt[k]=0);
+ Object.values(V.v||{}).forEach(t=>{if(cnt[t]!==undefined)cnt[t]++});
+ const mx=Math.max(...al.map(k=>cnt[k])),cs=al.filter(k=>cnt[k]===mx),w=cs[hs(V.id)%cs.length];
+ if(hasGuard(w)){
+  update(R("vote"),{res:w,blocked:true});
+  update(R("players/"+w),{guard:false,guardR:0});
+  set(R("ev/"+w),{id:rid(),k:"guard_block",skill:"🗳️ Voting Tumbal",at:now()});
+  pushAnn("🛡️ Guard aktif! "+(P[w]?P[w].name:"Hider")+" selamat dari Voting Tumbal!");
+  return;
+ }
+ update(R("vote"),{res:w});
+ update(R("players/"+w),{sr:G.round,st:"conv",by:V.by,stAt:now()});
+ pushAnn((P[w]?P[w].name:"Hider")+" dijadikan Hunter (tumbal) 🔦");
+}
+function resBomb(){
+ if(!B||!G||B.r!==G.round||B.status!=="active"||!G.roles[uid])return;
+ const hSt=S(B.holder),dSt=S(B.defuser);
+ const guardBlocked=hasGuard(B.holder)||hasGuard(B.defuser);
+ const earlyCancel=hSt!=="alive"||dSt!=="alive"||guardBlocked;
+ if(!earlyCancel&&now()<B.end)return;
+ const isPri=B.by===uid||B.holder===uid||B.defuser===uid;
+ if(!earlyCancel&&!isPri&&now()<B.end+3000+Math.random()*2000)return;
+ const t=now();
+ if(guardBlocked){
+  const gk=hasGuard(B.holder)?B.holder:B.defuser;
+  update(R("bomb"),{status:"cancelled",resolvedAt:t});
+  update(R("players/"+gk),{guard:false,guardR:0});
+  update(R("players/"+B.by),{bmR:G.round,bmReadyAt:t+50000});
+  set(R("ev/"+gk),{id:rid(),k:"guard_block",skill:"☠️ Soul Bomb Link",at:t});
+  pushAnn("🛡️ Guard memblokir ☠️ Soul Bomb Link Hunter!");
+  return;
+ }
+ if(earlyCancel){
+  update(R("bomb"),{status:"cancelled",resolvedAt:t});
+  update(R("players/"+B.by),{bmR:G.round,bmReadyAt:t+50000});
+  pushAnn("Soul Bomb dibatalkan karena target tertangkap 💨");
+  return;
+ }
+ update(R("bomb"),{status:"exploded",resolvedAt:t});
+ update(R("players/"+B.holder),{sr:G.round,st:"dead",by:B.by,stAt:t});
+ update(R("players/"+B.by),{bmR:G.round,bmReadyAt:t+15000});
+ pushAnn((P[B.holder]?P[B.holder].name:"Hider")+" telah terbunuh (Soul Bomb) 💥");
+}
+function shrink(file){
+ return new Promise((ok,no)=>{
+  const im=new Image(),u=URL.createObjectURL(file);
+  im.onload=()=>{
+   URL.revokeObjectURL(u);
+   let s=720,q=.7;
+   const cv=document.createElement("canvas"),x=cv.getContext("2d");
+   for(let i=0;i<8;i++){
+    const r=Math.min(1,s/Math.max(im.width,im.height));
+    cv.width=Math.round(im.width*r);cv.height=Math.round(im.height*r);
+    x.drawImage(im,0,0,cv.width,cv.height);
+    const d=cv.toDataURL("image/jpeg",q);
+    if(d.length*.75<=100000||i===7)return ok(d);
+    q=Math.max(.4,q-.1);s=Math.max(320,s*.85);
+   }
+  };
+  im.onerror=()=>no();
+  im.src=u;
+ });
+}
+async function wl(){try{if(navigator.wakeLock)await navigator.wakeLock.request("screen")}catch(e){}}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")wl()});
+document.addEventListener("pointerdown",unlock,{passive:true});
+async function reqMotion(){
+ try{
+  if(typeof DeviceMotionEvent!=="undefined"&&typeof DeviceMotionEvent.requestPermission==="function"){
+   const r=await DeviceMotionEvent.requestPermission();
+   motionOk=r==="granted";
+  }else if(typeof DeviceMotionEvent!=="undefined"){
+   motionOk=true;
+  }
+  if(typeof DeviceOrientationEvent!=="undefined"&&typeof DeviceOrientationEvent.requestPermission==="function"){
+   await DeviceOrientationEvent.requestPermission();
+  }
+ }catch(e){}
+}
+function unlock(){
+ try{
+  if(!ctx)ctx=new(window.AudioContext||window.webkitAudioContext)();
+  if(ctx.state!=="running")ctx.resume().then(()=>{if(phase()==="prep")render()});
+  wl();
+ }catch(e){}
+}
+function medievalStartSound(){
+ try{
+  if(!ctx)ctx=new(window.AudioContext||window.webkitAudioContext)();
+  if(ctx.state==="suspended")ctx.resume();
+  const t=ctx.currentTime;
+  const master=ctx.createGain();
+  master.gain.setValueAtTime(.85,t);
+  const comp=ctx.createDynamicsCompressor();
+  comp.threshold.setValueAtTime(-14,t);
+  comp.knee.setValueAtTime(18,t);
+  comp.ratio.setValueAtTime(4,t);
+  comp.attack.setValueAtTime(.01,t);
+  comp.release.setValueAtTime(.25,t);
+  master.connect(comp);
+  comp.connect(ctx.destination);
+
+  // Cathedral / courtyard echo delay
+  const delay=ctx.createDelay();
+  delay.delayTime.setValueAtTime(.24,t);
+  const fb=ctx.createGain();
+  fb.gain.setValueAtTime(.32,t);
+  const wet=ctx.createGain();
+  wet.gain.setValueAtTime(.3,t);
+  delay.connect(fb);
+  fb.connect(delay);
+  delay.connect(wet);
+  wet.connect(master);
+
+  // Layer 1: Deep Medieval War Horn Drone (D2 + A2)
+  [[73.42,0,3.8,.28],[110.00,.2,3.6,.22]].forEach(([freq,st,dur,vol])=>{
+   const osc=ctx.createOscillator(),sub=ctx.createOscillator();
+   const flt=ctx.createBiquadFilter(),gn=ctx.createGain();
+   osc.type="sawtooth";osc.frequency.setValueAtTime(freq,t+st);
+   sub.type="triangle";sub.frequency.setValueAtTime(freq,t+st);
+   flt.type="lowpass";
+   flt.frequency.setValueAtTime(160,t+st);
+   flt.frequency.exponentialRampToValueAtTime(720,t+st+.85);
+   flt.frequency.exponentialRampToValueAtTime(240,t+st+dur);
+   gn.gain.setValueAtTime(.0001,t+st);
+   gn.gain.linearRampToValueAtTime(vol,t+st+.35);
+   gn.gain.setValueAtTime(vol*.9,t+st+dur-.9);
+   gn.gain.exponentialRampToValueAtTime(.0001,t+st+dur);
+   osc.connect(flt);sub.connect(flt);flt.connect(gn);
+   gn.connect(master);gn.connect(delay);
+   osc.start(t+st);sub.start(t+st);
+   osc.stop(t+st+dur+.05);sub.stop(t+st+dur+.05);
+  });
+
+  // Layer 2: Epic Medieval Brass Fanfare (D3 -> F3 -> A3 -> D4/F#4/A4)
+  const fanfare=[
+   [146.83,0,.46,.22],
+   [174.61,.42,.46,.22],
+   [220.00,.84,.54,.25],
+   [293.66,1.34,2.45,.26],
+   [369.99,1.34,2.45,.19],
+   [440.00,1.34,2.45,.20]
+  ];
+  fanfare.forEach(([freq,st,dur,vol])=>{
+   const o1=ctx.createOscillator(),o2=ctx.createOscillator();
+   const flt=ctx.createBiquadFilter(),gn=ctx.createGain();
+   o1.type="sawtooth";o1.frequency.setValueAtTime(freq,t+st);
+   o2.type="sawtooth";o2.frequency.setValueAtTime(freq*1.004,t+st);
+   flt.type="lowpass";flt.Q.setValueAtTime(2.2,t+st);
+   flt.frequency.setValueAtTime(520,t+st);
+   flt.frequency.exponentialRampToValueAtTime(1650,t+st+.16);
+   flt.frequency.exponentialRampToValueAtTime(780,t+st+dur);
+   gn.gain.setValueAtTime(.0001,t+st);
+   gn.gain.linearRampToValueAtTime(vol,t+st+.07);
+   gn.gain.setValueAtTime(vol*.82,t+st+Math.max(.12,dur-.35));
+   gn.gain.exponentialRampToValueAtTime(.0001,t+st+dur);
+   o1.connect(flt);o2.connect(flt);flt.connect(gn);
+   gn.connect(master);gn.connect(delay);
+   o1.start(t+st);o2.start(t+st);
+   o1.stop(t+st+dur+.05);o2.stop(t+st+dur+.05);
+  });
+
+  // Layer 3: Grand Castle Chime / Bell Overtones at Gate Opening
+  [[587.33,.14],[880.00,.1],[1174.66,.07]].forEach(([freq,vol])=>{
+   const bell=ctx.createOscillator(),gn=ctx.createGain();
+   bell.type="sine";bell.frequency.setValueAtTime(freq,t+1.34);
+   gn.gain.setValueAtTime(.0001,t+1.34);
+   gn.gain.linearRampToValueAtTime(vol,t+1.36);
+   gn.gain.exponentialRampToValueAtTime(.0001,t+4.1);
+   bell.connect(gn);gn.connect(master);gn.connect(delay);
+   bell.start(t+1.34);bell.stop(t+4.15);
+  });
+ }catch(e){}
+}
+function danger(){
+ try{
+  if(!ctx)ctx=new(window.AudioContext||window.webkitAudioContext)();
+  if(ctx.state==="suspended")ctx.resume();
+  const t=ctx.currentTime,o=ctx.createOscillator(),g=ctx.createGain();
+  o.type="square";
+  for(let i=0;i<10;i++)o.frequency.setValueAtTime(i%2?700:1000,t+i*.35);
+  g.gain.setValueAtTime(.9,t);g.gain.setValueAtTime(.9,t+3.4);g.gain.linearRampToValueAtTime(0,t+3.5);
+  o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+3.55);
+ }catch(e){}
+}
+function whistle(d){
+ try{
+  if(!ctx)ctx=new(window.AudioContext||window.webkitAudioContext)();
+  if(ctx.state==="suspended")ctx.resume();
+  const t=ctx.currentTime,o=ctx.createOscillator(),g=ctx.createGain(),l=ctx.createOscillator(),lg=ctx.createGain();
+  o.type="sine";o.frequency.setValueAtTime(1500,t);
+  for(let i=1;i<=d*2;i++)o.frequency.linearRampToValueAtTime(i%2?2600:1800,t+i*.5);
+  l.frequency.value=9;lg.gain.value=60;l.connect(lg);lg.connect(o.frequency);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+.05);g.gain.setValueAtTime(1,t+d-.1);g.gain.linearRampToValueAtTime(0,t+d);
+  o.connect(g);g.connect(ctx.destination);o.start(t);l.start(t);o.stop(t+d+.05);l.stop(t+d+.05);
+ }catch(e){}
+}
+function askConfirm(act,msg,target){
+ cfmAct=act;
+ cfmTarget=target||"";
+ $("#cfmt").textContent=msg;
+ $("#cfm").hidden=false;
+}
+$("#atp").addEventListener("pointerdown",e=>{
+ const btn=e.target.closest("[data-tag]");
+ if(!btn)return;
+ e.preventDefault();
+ applyAtTag(btn.dataset.tag);
+});
+document.addEventListener("click",async e=>{
+ if(!e.target.closest("#cw"))hideAtPopup();
+ if(e.target.id==="cfm"){$("#cfm").hidden=true;cfmAct="";cfmTarget="";return}
+ if(e.target.classList&&e.target.classList.contains("ph")){
+  e.target.classList.toggle("z");
+  const gi=e.target.closest(".gal-item");
+  if(gi)gi.classList.toggle("wide",e.target.classList.contains("z"));
+  return;
+ }
+ const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,m=me();unlock();
+ try{
+ if(a==="unlocksnd"){if(ctx&&ctx.state!=="running")await ctx.resume();render()}
+ else if(a==="test"){await reqMotion();await ctx.resume();danger();render()}
+ else if(a==="test2"){await reqMotion();await ctx.resume();whistle(2);render()}
+ else if(a==="vib"){
+  await reqMotion();
+  if(navigator.vibrate){navigator.vibrate([400,150,400]);vibMsg="📳 HP bergetar! (Jika tidak terasa, cek mode getar HP)"}
+  else{vibMsg="⚠️ Browser/HP ini tidak mendukung getar web."}
+  render();
+ }
+ else if(a==="mot"){
+  await reqMotion();
+  const hasAnySensor=typeof window!=="undefined"&&(("ondevicemotion" in window)||("ondeviceorientation" in window));
+  if(!hasAnySensor||!motionOk){
+   motMsg="⚠️ Sensor motion tidak didukung atau izin ditolak browser.";
+   render();return;
+  }
+  motTesting=true;
+  motMsg="⏳ Goyangkan atau miringkan HP sekarang selama 5 detik…";
+  render();
+  let detected=false;
+  watchMotion(5000,()=>{
+   detected=true;
+   motTesting=false;
+   if(navigator.vibrate)navigator.vibrate([200,100,200]);
+   motMsg="✅ Sensor motion BERFUNGSI! Gerakan HP terdeteksi.";
+   render();
+  },(ok)=>{
+   if(!ok&&!detected&&motTesting){
+    motMsg="⚠️ Browser memblokir data sensor! Cek izin 'Motion sensors' di pengaturan situs browser.";
+    render();
+   }
+  });
+  setTimeout(()=>{
+   if(!detected&&motTesting){
+    motTesting=false;
+    motMsg="⚠️ Tidak ada gerakan terdeteksi (atau izin Motion sensors browser diblokir).";
+    render();
+   }
+  },5100);
+ }
+ else if(a==="jumpbomb")jumpToBombBox()
+ else if(a==="guide"){showGuide=!showGuide;render()}
+ else if(a==="gtab"){guideTab=b.dataset.t||"flow";render()}
+ else if(a==="room"){const v=$("#rm").value.toLowerCase().replace(/[^a-z0-9]/g,"");if(v){room=v;localStorage.setItem("mh_room",v);start()}}
+ else if(a==="leave")askConfirm("leave","Apakah anda yakin ingin keluar ruangan?");
+ else if(a==="kick"){
+  if(!host()||(phase()!=="lobby"&&phase()!=="over"))return;
+  const tk=b.dataset.k;
+  if(!tk||tk===uid||!P[tk])return;
+  askConfirm("kick","Apakah anda yakin ingin mengeluarkan "+(P[tk].name||"pemain ini")+" dari ruangan?",tk);
+ }
+ else if(a==="end")askConfirm("end","Apakah anda yakin ingin mengakhiri ronde?");
+ else if(a==="reset")askConfirm("reset","Apakah anda yakin ingin mereset semua data ruangan?");
+ else if(a==="cfmn"){$("#cfm").hidden=true;cfmAct="";cfmTarget=""}
+ else if(a==="cfmy"){
+  const act=cfmAct,tgt=cfmTarget;cfmAct="";cfmTarget="";$("#cfm").hidden=true;
+  if(act==="leave"){
+   leavingSelf=true;
+   try{
+    if(room){
+     const tasks=[set(R("players/"+uid),null)];
+     if(host())tasks.push(set(R("host"),null));
+     await Promise.all(tasks);
+    }
+   }catch(err){console.error(err)}
+   localStorage.removeItem("mh_room");
+   location.reload();
+  }
+  else if(act==="kick"){
+   if(host()&&(phase()==="lobby"||phase()==="over")&&tgt&&tgt!==uid){
+    await set(R("players/"+tgt),null);
+   }
+  }
+  else if(act==="end")await update(R("game"),{endsAt:now(),state:"over"});
+  else if(act==="reset")await set(R(""),null);
+  else if(act==="caught"){
+   if(S(uid)==="alive"&&!voteAct()&&tgt){
+    await update(R("players/"+uid),{sr:G.round,st:"caught",by:tgt,stAt:now(),guard:false,guardR:0});
+    pushAnn(m.name+" telah tertangkap!");
+   }
+  }
+ }
+ else if(a==="join"){const n=$("#nm").value.trim();if(n){wasJoined=true;await set(R("players/"+uid),{name:n,total:0})}}
+ else if(a==="host")await set(R("host"),uid);
+ else if(a==="chat"){
+  const i=$("#ci"),t=i.value.trim();
+  if(t){
+   const ok=await sendC(t,"");
+   if(ok){i.value="";hideAtPopup()}
+  }
+ }
+ else if(a==="cam"){if(canSend())$("#cam").click()}
+ else if(a==="start"){
+  const nh=Math.min(2,Math.max(1,+$("#nh").value||2)),hm=+$("#hm").value||3,sm=+$("#sm").value||15,ids=sh(Object.keys(P)),roles={};
+  ids.forEach((k,i)=>{roles[k]=i<nh?"hunter":"hider"});
+  const hiders=ids.slice(nh),tasks=assignTasks(hiders);
+  const sp={},shHiders=sh(hiders);
+  if(shHiders.length>=1)sp[shHiders[0]]="medic";
+  if(shHiders.length>=2)sp[shHiders[1]]="nerd";
+  const nerdCode=genCode3();
+  const n=now();
+  pk=false;pkGuard=false;bombErr="";nerdErr="";chatWarn="";
+  await set(R("tphotos"),null);
+  await set(R("bomb"),null);
+  await set(R("vote"),null);
+  await set(R("anns"),null);
+  await set(R("game"),{state:"run",round:(G&&G.round||0)+1,roles,tasks,sp,nerdCode,nerdCodeReadyAt:0,hSkillUntil:0,hSkillName:"",conv:0,prepEnds:n+5000,hideEnds:n+5000+hm*60000,endsAt:n+5000+(hm+sm)*60000});
+ }
+ else if(a==="task"){
+  const i=done(m);if(i>=4||phase()!=="seek"||S(uid)!=="alive"||tkBusy||now()<tkReady(m))return;
+  $("#tcam").click();
+ }
+ else if(a==="skill"){
+  const s=b.dataset.s,v=inv(m);
+  if(!v[s]||S(uid)!=="alive"||phase()!=="seek")return;
+  if(s==="g"){
+   pkGuard=true;render();return;
+  }
+  if((s==="f"||s==="v")&&hSkillRem()>0){
+   ov("⏳<br>SKILL HUNTER AKTIF!<br>Tunggu sampai clear ("+Math.ceil(hSkillRem()/1000)+" d)",1800,"#555",false);
+   return;
+  }
+  const c=Object.keys(G.roles).filter(x=>s==="r"?(G.roles[x]==="hider"&&(S(x)==="dead"||S(x)==="caught")):hunterNow(x));
+  if(!c.length){ov(s==="r"?"Tidak ada hider mati/tertangkap.":"Belum ada target.",1800,"#555",false);return}
+  v[s]--;
+  await update(R("players/"+uid),{inv:v,invR:G.round});
+  if(s==="r"){
+   const t=c[Math.floor(Math.random()*c.length)];
+   await update(R("players/"+t),{sr:G.round,st:"alive",by:null});
+   await set(R("ev/"+t),{id:rid(),k:"revive",at:now()});
+  }else{
+   const kind=s==="f"?"freeze":"voice";
+   const skTitle=s==="f"?"❄️ You better don’t move":"📢 There is so much voice";
+   const tNow=now();
+   await update(R("game"),{hSkillUntil:Math.max(G.hSkillUntil||0,tNow+8000),hSkillName:skTitle});
+   await Promise.all(c.map(t=>set(R("ev/"+t),{id:rid(),k:kind,at:tNow})));
+  }
+  const skLabel={f:"You better don't move ❄️",v:"There is so much voice 📢",r:"Revive 💖"}[s];
+  pushAnn(m.name+" menggunakan skill "+skLabel,s==="r");
+ }
+ else if(a==="guard_x"){pkGuard=false;render()}
+ else if(a==="guard_t"){
+  pkGuard=false;
+  const v=inv(m),tk=b.dataset.k;
+  if(!v.g||S(uid)!=="alive"||phase()!=="seek"||!tk||G.roles[tk]!=="hider"||S(tk)!=="alive"||hasGuard(tk)){render();return}
+  v.g--;
+  await update(R("players/"+uid),{inv:v,invR:G.round});
+  await update(R("players/"+tk),{guardR:G.round,guard:true,guardBy:uid,guardAt:now()});
+  if(tk===uid)ov("🛡️<br>GUARD AKTIF!<br>Kamu terlindungi 1 skill Hunter!",2500,"#1b7f3a",false);
+  else await set(R("ev/"+tk),{id:rid(),k:"guard_on",at:now()});
+  pushAnn("⛑️ Medic Hider memasang 🛡️ Guard pada seorang Hider!",true);
+ }
+ else if(a==="nredeem"){
+  if(!G||phase()!=="seek"||G.roles[uid]!=="hider"||S(uid)!=="alive"||spRole(uid)==="nerd"||hasKnowledge(uid))return;
+  const cdRem=nerdCodeCdMs();
+  if(cdRem>0){
+   nerdErr="⏳ Kode sedang cooldown ("+fmt(cdRem)+")!";
+   render();return;
+  }
+  const oldCode=String(G.nerdCode||"").trim().toUpperCase();
+  const inp=$("#ncode"),val=(inp?inp.value:"").trim().toUpperCase();
+  if(!val||val!==oldCode){
+   nerdErr="❌ Kode 3 huruf salah!";
+   render();return;
+  }
+  nerdErr="";
+  const newCode=genCode3(oldCode),t=now();
+  await Promise.all([
+   update(R("players/"+uid),{knR:G.round,kn:true,knAt:t}),
+   update(R("game"),{nerdCode:newCode,nerdCodeReadyAt:t+120000})
+  ]);
+  ov("🧠<br>KNOWLEDGE TERBUKA!<br>Skill Hunter terlihat &amp; CD Lockdown -10 d!",2800,"#1b7f3a",false);
+  pushAnn("🤓 Kode Nerd Hider telah di-redeem! Kode baru muncul setelah CD 2 menit",true);
+ }
+ else if(a==="lockdown"){
+  if(!G||spRole(uid)!=="nerd"||S(uid)!=="alive"||phase()!=="seek"||now()<lkReady(m))return;
+  const cooling=getCoolingHunterSkills();
+  if(!cooling.length){ov("⏳<br>Tidak ada skill Hunter<br>yang sedang cooldown.",2000,"#555",false);return}
+  const t=now();
+  const updates=[];
+  let vtAdded=false;
+  cooling.forEach(({hk,sk})=>{
+   const hp=P[hk]||{};
+   if(sk==="d"){
+    const curEx=hp.dnExR===G.round?hp.dnEx||0:0;
+    updates.push(update(R("players/"+hk),{dnExR:G.round,dnEx:curEx+15000}));
+   }else if(sk==="c"&&hp.cmAt){
+    updates.push(update(R("players/"+hk),{cmAt:hp.cmAt+15000}));
+   }else if(sk==="v"&&!vtAdded){
+    vtAdded=true;
+    const curVtEx=G.vtExR===G.round?G.vtEx||0:0;
+    updates.push(update(R("game"),{vtExR:G.round,vtEx:curVtEx+15000}));
+   }else if(sk==="b"&&hp.bmReadyAt){
+    updates.push(update(R("players/"+hk),{bmReadyAt:hp.bmReadyAt+15000}));
+   }
+  });
+  updates.push(update(R("players/"+uid),{lkR:G.round,lkAt:t}));
+  await Promise.all(updates);
+  ov("⏳<br>LOCKDOWN AKTIF!<br>+15 detik cooldown skill Hunter!",2800,"#0b5cad",false);
+  pushAnn("⏳ Nerd Hider mengaktifkan LOCKDOWN! CD skill Hunter +15 detik!");
+ }
+ else if(a==="danger"){
+  if(G.roles[uid]!=="hunter"||phase()!=="seek"||!loadout(m).includes("d")||now()<dnReady(m))return;
+  const c=Object.keys(G.roles).filter(k=>G.roles[k]==="hider"&&S(k)==="alive");
+  if(!c.length)return;
+  const n=(m.dnR===G.round?m.dn||0:0)+1;
+  const tk=c[Math.floor(Math.random()*c.length)];
+  await update(R("players/"+uid),{dnR:G.round,dn:n,dnAt:now(),dnEx:0});
+  if(hasGuard(tk)){
+   await update(R("players/"+tk),{guard:false,guardR:0});
+   await set(R("ev/"+tk),{id:rid(),k:"guard_block",skill:"🚨 Skill Bahaya",at:now()});
+   ov("🛡️<br>SKILL DIBLOKIR!<br>Target dilindungi Guard!",2600,"#555",false);
+   pushAnn("🛡️ Guard memblokir 🚨 Skill Bahaya Hunter!");
+  }else{
+   await set(R("ev/"+tk),{id:rid(),k:"danger",at:now()});
+  }
+ }
+ else if(a==="ld"){
+  if(phase()!=="hide"||G.roles[uid]!=="hunter")return;
+  const x=b.dataset.s,cur=loadout(m),q=qt(),i=cur.indexOf(x);
+  if(i>=0)cur.splice(i,1);
+  else{
+   if(q===1&&takenByOther(x))return;
+   if(cur.length<q)cur.push(x);
+   else if(q===1){cur.length=0;cur.push(x)}
+   else return;
+  }
+  const o={};cur.forEach(y=>o[y]=1);
+  await update(R("players/"+uid),{ldR:G.round,ld:o});
+ }
+ else if(a==="vote"){
+  const alCnt=Object.keys(G.roles).filter(k=>G.roles[k]==="hider"&&S(k)==="alive").length;
+  if(G.roles[uid]!=="hunter"||phase()!=="seek"||!loadout(m).includes("v")||m.vtR===G.round||voteAct()||now()<vtReady()||alCnt<2)return;
+  await update(R("players/"+uid),{vtR:G.round});
+  await set(R("vote"),{id:rid(),r:G.round,by:uid,end:now()+35000});
+ }
+ else if(a==="vv"){
+  if(!voteAct()||G.roles[uid]!=="hider"||S(uid)!=="alive"||(V.v&&V.v[uid])||S(b.dataset.k)!=="alive")return;
+  await set(R("vote/v/"+uid),b.dataset.k);
+ }
+ else if(a==="bomb"){
+  const al=Object.keys(G.roles).filter(k=>G.roles[k]==="hider"&&S(k)==="alive");
+  if(G.roles[uid]!=="hunter"||phase()!=="seek"||!loadout(m).includes("b")||bombAct()||now()<bmReady(m)||al.length<2)return;
+  const pick=sh(al);
+  const guarded=hasGuard(pick[0])?pick[0]:(hasGuard(pick[1])?pick[1]:"");
+  if(guarded){
+   const t=now();
+   await update(R("players/"+guarded),{guard:false,guardR:0});
+   await update(R("players/"+uid),{bmR:G.round,bmReadyAt:t+50000});
+   await set(R("ev/"+guarded),{id:rid(),k:"guard_block",skill:"☠️ Soul Bomb Link",at:t});
+   ov("🛡️<br>SKILL DIBLOKIR!<br>Target dilindungi Guard!",2600,"#555",false);
+   pushAnn("🛡️ Guard memblokir ☠️ Soul Bomb Link Hunter!");
+   return;
+  }
+  const code=String(Math.floor(Math.random()*10000)).padStart(4,"0");
+  bombErr="";
+  await set(R("bomb"),{id:rid(),r:G.round,by:uid,holder:pick[0],defuser:pick[1],code,end:now()+100000,status:"active"});
+ }
+ else if(a==="bdefuse"){
+  if(!bombAct()||B.holder!==uid)return;
+  const inp=$("#bcode"),val=inp?inp.value.trim():"";
+  if(val===B.code){
+   bombErr="";
+   const t=now();
+   await update(R("bomb"),{status:"defused",resolvedAt:t});
+   await update(R("players/"+B.by),{bmR:G.round,bmReadyAt:t+70000});
+   pushAnn("Bom pada "+(P[B.holder]?P[B.holder].name:"Hider")+" berhasil di-defuse ✅",true);
+  }else{
+   bombErr="❌ Kode salah! Cek lagi ke Defuser.";
+   render();
+  }
+ }
+ else if(a==="cm"){if(phase()==="seek"&&loadout(m).includes("c")&&!cmAct(m)){pk=true;render()}}
+ else if(a==="cmx"){pk=false;render()}
+ else if(a==="cmt"){
+  pk=false;
+  if(phase()!=="seek"||G.roles[uid]!=="hunter"||!loadout(m).includes("c")||cmAct(m)){render();return}
+  const k=b.dataset.k,rdy=m.cmR===G.round&&m.cmAt?m.cmAt+110000:0;
+  if(now()<rdy||S(k)!=="alive"){render();return}
+  if(hasGuard(k)){
+   await update(R("players/"+k),{guard:false,guardR:0});
+   await update(R("players/"+uid),{cmR:G.round,cmN:(m.cmR===G.round?m.cmN||0:0)+1,cmAt:now(),cmT:null,cmUntil:0});
+   await set(R("ev/"+k),{id:rid(),k:"guard_block",skill:"🎭 Penyusup Chat",at:now()});
+   ov("🛡️<br>SKILL DIBLOKIR!<br>Target dilindungi Guard!",2600,"#555",false);
+   pushAnn("🛡️ Guard memblokir 🎭 Penyusup Chat Hunter!");
+   return;
+  }
+  await update(R("players/"+uid),{cmR:G.round,cmN:(m.cmR===G.round?m.cmN||0:0)+1,cmAt:now(),cmT:k,cmUntil:now()+30000});
+ }
+ else if(a==="caught"){
+  if(S(uid)==="alive"&&!voteAct()){
+   const hk=b.dataset.k,hName=P[hk]?P[hk].name:"Hunter";
+   askConfirm("caught","Apakah anda yakin tertangkap oleh "+hName+"?",hk);
+  }
+ }
+ else if(a==="kill"){
+  if(!voteAct()){
+   const tk=b.dataset.k;
+   await update(R("players/"+tk),{sr:G.round,st:"dead",stAt:now(),guard:false,guardR:0});
+   pushAnn((P[tk]?P[tk].name:"Hider")+" telah terbunuh ☠️");
+  }
+ }
+ else if(a==="conv"){
+  if(G.roles[uid]!=="hunter"||(G.conv||0)>=maxConv()||voteAct())return;
+  const tk=b.dataset.k;
+  await update(R("players/"+tk),{sr:G.round,st:"conv",guard:false,guardR:0});
+  await update(R("game"),{conv:(G.conv||0)+1});
+  pushAnn((P[tk]?P[tk].name:"Hider")+" dijadikan Hunter 🔦");
+ }
+ }catch(err){console.error(err);alert("Gagal: cek koneksi internet.")}
+});
+$("#cam").addEventListener("change",async e=>{
+ const f=e.target.files[0];e.target.value="";if(!f)return;
+ if(f.lastModified&&Date.now()-f.lastModified>60000){
+  ov("📷<br>FOTO DITOLAK!<br>Foto wajib diambil langsung dari kamera (bukan galeri).",3000,"#b00020",true);
+  return;
+ }
+ try{await sendC("",await shrink(f))}catch(err){alert("Foto gagal dikirim.")}
+});
+$("#tcam").addEventListener("change",async e=>{
+ const f=e.target.files[0];e.target.value="";
+ const m=me();if(!f||!m||!G)return;
+ const i=done(m);if(i>=4||phase()!=="seek"||S(uid)!=="alive")return;
+ if(f.lastModified&&Date.now()-f.lastModified>60000){
+  ov("📷<br>FOTO TASK DITOLAK!<br>Foto wajib diambil langsung dari kamera (bukan galeri).",3000,"#b00020",true);
+  return;
+ }
+ tkBusy=true;render();
+ try{
+  const img=await shrink(f);
+  const taskText=(G.tasks&&G.tasks[uid]||[])[i]||"";
+  await set(R("tphotos/"+G.round+"/"+uid+"/"+i),{img,task:taskText,at:now()});
+  const v=inv(m),sp=spRole(uid),got=[];
+  if(sp==="medic"){
+   v.g=(v.g||0)+1;got.push("🛡️ Guard");
+   if(i===3){v.r=(v.r||0)+1;got.push("💖 Revive")}
+  }else if(!sp&&Math.random()<CH[i]){
+   const g=Math.random()<.5?"f":"v";
+   v[g]=(v[g]||0)+1;
+   got.push(({f:"❄️ You better don’t move",v:"📢 There is so much voice"})[g]);
+  }
+  await update(R("players/"+uid),{tkR:G.round,tk:i+1,tkAt:now(),inv:v,invR:G.round});
+  pushAnn(m.name+" telah menyelesaikan Task "+(i+1),true);
+  if(got.length)ov("🎁<br>Dapat skill:<br>"+got.join(" &amp; "),2500,"#1b7f3a",false);
+ }catch(err){console.error(err);alert("Foto task gagal dikirim. Coba lagi.")}
+ finally{tkBusy=false;render()}
+});
+const ciEl=$("#ci");
+ciEl.addEventListener("input",updateAtPopup);
+ciEl.addEventListener("click",updateAtPopup);
+ciEl.addEventListener("keyup",e=>{if(e.key==="Escape")hideAtPopup();else if(e.key!=="Enter")updateAtPopup()});
+ciEl.addEventListener("keydown",e=>{if(e.key==="Enter")document.querySelector('[data-a="chat"]').click()});
+let started=false;
+function resetRoomState(msg){
+ unsubs.forEach(u=>{try{u()}catch(e){}});unsubs=[];
+ if(prepTid){clearInterval(prepTid);prepTid=null}
+ if(tickTid){clearInterval(tickTid);tickTid=null}
+ stopMotion();
+ if(bombVibT){clearInterval(bombVibT);bombVibT=null}
+ localStorage.removeItem("mh_room");
+ started=false;room="";base="";G=null;P={};C=[];HC=[];TP={};H=null;V=null;B=null;
+ wasJoined=false;leavingSelf=false;pk=false;pkGuard=false;showGuide=false;ck="";lastPh="";
+ bombErr="";nerdErr="";chatWarn="";annQ=[];annBusy=false;seenAnns=new Set();annInit=false;seenCaught=new Set();
+ $("#lv").hidden=true;
+ $("#cw").hidden=true;
+ $("#stbar").hidden=true;
+ $("#bombpill").hidden=true;
+ $("#ann").hidden=true;
+ render();
+ if(msg)ov(msg,3500,"#b00020",true);
+}
+function start(){
+ if(started)return;started=true;base="rooms/"+room;
+ $("#lv").hidden=false;
+ unsubs.push(onValue(ref(db,".info/serverTimeOffset"),s=>{off=s.val()||0}));
+ unsubs.push(onValue(R("game"),s=>{G=s.val();prepLoop();render()}));
+ unsubs.push(onValue(R("players"),s=>{
+  const val=s.val();
+  P=val||{};
+  if(P[uid]){wasJoined=true}
+  else if(wasJoined&&!leavingSelf&&(H||Object.keys(P).length>0)){
+   resetRoomState("🚫<br>KAMU DIKELUARKAN<br>Oleh Host dari ruangan.");
+   return;
+  }else if(!val&&!H&&!G){
+   wasJoined=false;
+  }
+  checkCaughtVib();updateAtPopup();render();
+ }));
+ unsubs.push(onValue(R("host"),s=>{H=s.val();render()}));
+ unsubs.push(onValue(R("tphotos"),s=>{TP=s.val()||{};if(phase()==="over")render()}));
+ unsubs.push(onValue(R("ev/"+uid),s=>{
+  const e=s.val();if(!e||e.id===lastE)return;lastE=e.id;
+  if(now()-e.at<8000){
+   if(e.k==="guard_on")ov("🛡️<br>GUARD AKTIF!<br>Kamu dilindungi 1 skill Hunter!",2500,"#1b7f3a",false);
+   else handleEv(e);
+  }
+ }));
+ unsubs.push(onValue(R("vote"),s=>{
+  V=s.val();
+  if(V&&V.id!==lastVid&&now()<V.end){lastVid=V.id;if(G&&G.roles&&G.roles[uid]==="hider"&&S(uid)==="alive"&&navigator.vibrate)navigator.vibrate([500,200,500,200,500])}
+  if(V&&V.res&&V.id!==lastRes){
+   lastRes=V.id;
+   if(now()-V.end<10000){
+    if(V.blocked)ov("🛡️<br>"+esc(P[V.res]?P[V.res].name:"?")+"<br>selamat dari tumbal karena Guard!",4000,"#1b7f3a",false);
+    else ov("🗳️<br>"+esc(P[V.res]?P[V.res].name:"?")+"<br>jadi tumbal &amp; sekarang hunter!",4000,"#7a3db5",false);
+   }
+  }
+  render();
+ }));
+ unsubs.push(onValue(R("bomb"),s=>{
+  B=s.val();
+  if(B&&B.status!=="active"&&B.id!==lastBombRes){
+   lastBombRes=B.id;
+   bombErr="";
+   if(B.resolvedAt&&now()-B.resolvedAt<10000){
+    if(B.status==="exploded"){
+     if(B.holder===uid)ov("💥<br>BOM MELEDAK!<br>Kamu terbunuh!",4000,"#b00020",true);
+     else if(B.defuser===uid){ov("💥<br>BOM MELEDAK!<br>Gagal di-defuse!",3500,"#b00020",true);danger()}
+    }else if(B.status==="defused"&&(B.holder===uid||B.defuser===uid)){
+     ov("✅<br>BOM BERHASIL<br>DI-DEFUSE!",3000,"#1b7f3a",false);
+    }else if(B.status==="cancelled"&&(B.holder===uid||B.defuser===uid)){
+     ov("💨<br>SOUL BOMB BATAL!<br>Target tertangkap atau diblokir Guard.",3000,"#555",false);
+    }
+   }
+  }
+  render();
+ }));
+ unsubs.push(onValue(query(R("anns"),limitToLast(10)),s=>{
+  const v=s.val()||{};
+  const shouldShow=x=>G&&x&&x.r===G.round&&!(hunterNow(uid)&&x.hideFromHunter===true);
+  if(!annInit){
+   annInit=true;
+   Object.entries(v).forEach(([k,x])=>{
+    seenAnns.add(k);
+    if(shouldShow(x)&&now()-x.at<4000)annQ.push(x.text);
+   });
+   if(annQ.length)nextAnn();
+   return;
+  }
+  Object.entries(v).forEach(([k,x])=>{
+   if(seenAnns.has(k))return;
+   seenAnns.add(k);
+   if(shouldShow(x)&&now()-x.at<12000){annQ.push(x.text);nextAnn()}
+  });
+ }));
+ unsubs.push(onValue(query(R("chat"),limitToLast(20)),s=>{C=Object.values(s.val()||{}).sort((x,y)=>y.at-x.at);chatR()}));
+ unsubs.push(onValue(query(R("hchat"),limitToLast(30)),s=>{HC=Object.values(s.val()||{}).sort((x,y)=>y.at-x.at);chatR()}));
+ prepTid=setInterval(prepLoop,100);
+ tickTid=setInterval(()=>{const p=phase();if(p!==lastPh){const prev=lastPh;lastPh=p;if(prev==="prep"&&p==="hide")triggerRoundStartCue();render()}tick()},1000);
+}
+if(room)start();else render();
+</script></body></html>
